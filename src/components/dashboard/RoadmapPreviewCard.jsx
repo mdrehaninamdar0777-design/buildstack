@@ -42,21 +42,21 @@ export default function RoadmapPreviewCard({
                   key={rId}
                   className="space-y-3"
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
                       <Link
                         href={`/learn/roadmaps/${rId}`}
-                        className="font-medium text-neutral-900 hover:underline transition"
+                        className="block font-medium text-neutral-900 hover:underline transition truncate"
                       >
                         {rTitle}
                       </Link>
 
-                      <Badge className="mt-2 block w-fit">
+                      <Badge className="mt-1.5 block w-fit">
                         {rLevel}
                       </Badge>
                     </div>
 
-                    <span className="text-sm font-medium text-neutral-500">
+                    <span className="shrink-0 text-sm font-medium text-neutral-500">
                       {rProgress}%
                     </span>
                   </div>

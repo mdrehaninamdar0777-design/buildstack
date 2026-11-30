@@ -142,12 +142,13 @@ export default function DashboardLayout({ mode = "preview" }) {
   }, [isPreview, dashboard, dbProfile]);
 
   return (
-    <div className="space-y-8">
+    <div className={isPreview ? "space-y-4 sm:space-y-5" : "space-y-8"}>
       {/* Header */}
       <DashboardHeader
         title={realHeaderTitle}
         description={dashboardHeaderData.description}
         dateRange={realDateRange}
+        mode={mode}
       />
 
       {/* Non-intrusive backend error banner with retry option */}
@@ -177,9 +178,9 @@ export default function DashboardLayout({ mode = "preview" }) {
           mode="preview"
         />
       ) : (
-        <div className="grid grid-cols-12 gap-6">
+        <div className="grid grid-cols-12 gap-4 sm:gap-6">
           {/* Full-width Weekly Learning Activity Chart */}
-          <section className="col-span-12">
+          <section className="col-span-12 min-w-0">
             <WeeklyActivityCard
               data={weeklyData}
               summary={weeklySummary}
@@ -188,25 +189,25 @@ export default function DashboardLayout({ mode = "preview" }) {
           </section>
 
           {/* Row 2: Achievements (6 cols) & Learning Calendar (6 cols) */}
-          <section className="col-span-12 lg:col-span-6">
+          <section className="col-span-12 lg:col-span-6 min-w-0">
             <AchievementsCard achievements={userAchievements} />
           </section>
 
-          <section className="col-span-12 lg:col-span-6">
+          <section className="col-span-12 lg:col-span-6 min-w-0">
             <LearningCalendarCard data={calendarData} />
           </section>
 
           {/* Row 3: Active Roadmaps (6 cols) & Skill Progress (6 cols) */}
-          <section className="col-span-12 lg:col-span-6">
+          <section className="col-span-12 lg:col-span-6 min-w-0">
             <RoadmapPreviewCard roadmaps={enrolledRoadmaps} />
           </section>
 
-          <section className="col-span-12 lg:col-span-6">
+          <section className="col-span-12 lg:col-span-6 min-w-0">
             <SkillProgressCard skills={userSkills} />
           </section>
 
           {/* Row 4: Full-width Recent Activity (12 cols) */}
-          <section className="col-span-12">
+          <section className="col-span-12 min-w-0">
             <RecentActivityCard activities={userRecentActivity} />
           </section>
         </div>

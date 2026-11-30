@@ -45,17 +45,17 @@ export default function SkillProgressCard({
 
             return (
               <article key={skill.id || skillName || index} className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between text-xs gap-3">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-neutral-50 border border-neutral-100 p-0.5">
                       <TechIcon name={skillName} className="h-full w-full" />
                     </span>
-                    <span className="font-bold text-neutral-900">
+                    <span className="font-bold text-neutral-900 truncate">
                       {skillName}
                     </span>
                   </div>
 
-                  <span className="font-semibold text-neutral-700">
+                  <span className="shrink-0 font-semibold text-neutral-700">
                     {skillProgress}%
                   </span>
                 </div>
