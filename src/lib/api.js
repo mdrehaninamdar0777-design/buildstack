@@ -99,11 +99,10 @@ export async function apiFetch(endpoint, options = {}) {
       body: requestBody,
     });
   } catch (networkErr) {
-    console.error("[API] Network request failed:", {
-      url,
-      method: fetchOptions.method || "GET",
-      error: networkErr?.message || String(networkErr),
-    });
+    const errorMessage = networkErr?.message || String(networkErr) || "Unknown network error";
+    console.error(
+      `[API] Network request failed — ${fetchOptions.method || "GET"} ${url} — ${errorMessage}`
+    );
 
     const err = new Error(
       `Unable to connect to backend server at ${API_BASE_URL}. Please ensure the server is running.`
