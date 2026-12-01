@@ -6,7 +6,9 @@ import { useUserProfile } from "@/hooks/useUserProfile";
 import { updateUserProfile } from "@/lib/api";
 
 function EditProfileModalDialog({ onClose }) {
-  const { displayName, email, initials, dbProfile, refreshProfile } = useUserProfile();
+  const { displayName, email, photoURL, initials, dbProfile, refreshProfile } = useUserProfile();
+  const [avatarError, setAvatarError] = useState(false);
+  const avatarSrc = !avatarError && photoURL;
 
   const [formData, setFormData] = useState(() => ({
     fullName: dbProfile?.name || displayName || "",
@@ -176,8 +178,19 @@ function EditProfileModalDialog({ onClose }) {
           {/* Avatar (display only — photo upload not yet implemented) */}
           <div className="flex items-center gap-5">
             <div className="relative">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-neutral-900 text-2xl font-bold text-white shadow-sm">
-                {initials || "U"}
+              <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-neutral-900 text-2xl font-bold text-white shadow-sm">
+                {avatarSrc ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={avatarSrc}
+                    alt="Profile"
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarError(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  initials || "U"
+                )}
               </div>
               <button
                 type="button"

@@ -16,11 +16,25 @@ const ALLOWED_UPDATE_FIELDS = new Set([
   "links",
 ]);
 
+function isSafeUrl(url) {
+  if (!url) return true;
+  const trimmed = url.trim().toLowerCase();
+  return (
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("/")
+  );
+}
+
 /**
  * Validate and sanitize the body of a profile update request.
  * Returns { data, errors } where `errors` is an array of human-readable strings.
  */
 function sanitizeUpdateBody(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { data: {}, errors: ["Request body must be a JSON object"] };
+  }
+
   const data = {};
   const errors = [];
 
@@ -40,6 +54,13 @@ function sanitizeUpdateBody(body) {
           errors.push(`"${key}" must be 128 characters or fewer`);
         } else if (key === "avatar" && value.length > 512) {
           errors.push(`"avatar" must be 512 characters or fewer`);
+        } else if (
+          key === "avatar" &&
+          value.trim().length > 4 &&
+          !isSafeUrl(value) &&
+          !value.trim().toLowerCase().startsWith("data:image/")
+        ) {
+          errors.push('"avatar" must be a valid image URL or short initials');
         } else {
           data[key] = value.trim();
         }
@@ -79,10 +100,16 @@ function sanitizeUpdateBody(body) {
               errors.push('"links" entries must be objects');
               break;
             }
+            const rawHref = typeof link.href === "string" ? link.href.trim().slice(0, 512) : "";
+            const rawUrl = typeof link.url === "string" ? link.url.trim().slice(0, 512) : "";
+            if ((rawHref && !isSafeUrl(rawHref)) || (rawUrl && /^javascript:|^vbscript:|^data:/i.test(rawUrl))) {
+              errors.push('"links" contains an unsafe URL scheme');
+              break;
+            }
             sanitizedLinks.push({
               ...(typeof link.name === "string" && { name: link.name.trim().slice(0, 64) }),
-              ...(typeof link.url  === "string" && { url:  link.url.trim().slice(0, 512) }),
-              ...(typeof link.href === "string" && { href: link.href.trim().slice(0, 512) }),
+              ...(typeof link.url  === "string" && { url:  rawUrl }),
+              ...(typeof link.href === "string" && { href: rawHref }),
               ...(typeof link.type === "string" && { type: link.type.trim().slice(0, 32) }),
             });
           }

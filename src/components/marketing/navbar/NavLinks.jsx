@@ -15,7 +15,7 @@ export default function NavLinks({ className, onLinkClick }) {
   const pathname = usePathname();
 
   return (
-    <ul className={cn("flex items-center gap-10", className)}>
+    <ul className={cn("flex items-center gap-5 lg:gap-10", className)}>
       {LINKS.map(({ label, href }) => {
         const isActive = pathname === href;
 

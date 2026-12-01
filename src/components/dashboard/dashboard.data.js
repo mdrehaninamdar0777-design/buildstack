@@ -68,7 +68,7 @@ export function getRealDashboardStats(dbProfile) {
     {
       id: 4,
       title: "Current Streak",
-      value: `${streakDays} days`,
+      value: `${streakDays} ${streakDays === 1 ? "day" : "days"}`,
       subtitle: streakDays > 0 ? "Keep the momentum going!" : "Learn today to start a streak",
       icon: Flame,
     },

@@ -57,6 +57,10 @@ export async function enrollRoadmap(req, res, next) {
     const { id: roadmapId } = req.params;
     const { title, level, totalLessons, totalModules } = req.body || {};
 
+    if (typeof roadmapId !== "string" || !roadmapId.trim() || roadmapId.length > 128) {
+      return res.status(400).json({ success: false, message: "Invalid roadmap ID." });
+    }
+
     const user = await User.findOne({ firebaseUid: req.user.uid });
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found." });
@@ -74,15 +78,20 @@ export async function enrollRoadmap(req, res, next) {
       });
     }
 
+    const safeTitle = typeof title === "string" && title.trim() ? title.trim().slice(0, 200) : roadmapId;
+    const safeLevel = typeof level === "string" && level.trim() ? level.trim().slice(0, 64) : "Beginner";
+    const safeLessons = Math.max(0, Math.min(10000, Math.floor(Number(totalLessons) || 0)));
+    const safeModules = Math.max(0, Math.min(1000, Math.floor(Number(totalModules) || 0)));
+
     const newEnrollment = {
       roadmapId,
-      title: title || roadmapId,
-      level: level || "Beginner",
+      title: safeTitle,
+      level: safeLevel,
       progress: 0,
       completedLessons: [],
-      totalLessons: Number(totalLessons) || 0,
+      totalLessons: safeLessons,
       completedModules: [],
-      totalModules: Number(totalModules) || 0,
+      totalModules: safeModules,
       enrolledAt: new Date(),
       lastActivityAt: new Date(),
     };
@@ -180,6 +189,26 @@ export async function toggleLesson(req, res, next) {
     const { id: roadmapId, lessonId } = req.params;
     const { completed, lessonTitle, roadmapTitle, totalLessons } = req.body || {};
 
+    if (
+      typeof roadmapId !== "string" || !roadmapId.trim() || roadmapId.length > 128 ||
+      typeof lessonId !== "string" || !lessonId.trim() || lessonId.length > 128
+    ) {
+      return res.status(400).json({ success: false, message: "Invalid roadmap or lesson ID." });
+    }
+
+    if (completed !== undefined && typeof completed !== "boolean") {
+      return res.status(400).json({ success: false, message: '"completed" must be a boolean.' });
+    }
+
+    const safeRoadmapTitle =
+      typeof roadmapTitle === "string" && roadmapTitle.trim()
+        ? roadmapTitle.trim().slice(0, 200)
+        : roadmapId;
+    const safeLessonTitle =
+      typeof lessonTitle === "string" && lessonTitle.trim()
+        ? lessonTitle.trim().slice(0, 200)
+        : lessonId;
+
     const user = await User.findOne({ firebaseUid: req.user.uid });
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found." });
@@ -192,11 +221,11 @@ export async function toggleLesson(req, res, next) {
     if (!enrollment) {
       enrollment = {
         roadmapId,
-        title: roadmapTitle || roadmapId,
+        title: safeRoadmapTitle,
         level: "Beginner",
         progress: 0,
         completedLessons: [],
-        totalLessons: Number(totalLessons) || 0,
+        totalLessons: Math.max(0, Math.min(10000, Math.floor(Number(totalLessons) || 0))),
         completedModules: [],
         totalModules: 0,
         enrolledAt: new Date(),
@@ -215,7 +244,7 @@ export async function toggleLesson(req, res, next) {
       // Record activity
       user.recentActivity = user.recentActivity || [];
       user.recentActivity.unshift({
-        title: `Completed "${lessonTitle || lessonId}" lesson`,
+        title: `Completed "${safeLessonTitle}" lesson`,
         type: "lesson",
         time: "Just now",
         createdAt: new Date(),
@@ -227,8 +256,8 @@ export async function toggleLesson(req, res, next) {
       enrollment.completedLessons = enrollment.completedLessons.filter((l) => l !== lessonId);
     }
 
-    if (totalLessons && Number(totalLessons) > 0) {
-      enrollment.totalLessons = Number(totalLessons);
+    if (totalLessons !== undefined && Number(totalLessons) > 0) {
+      enrollment.totalLessons = Math.max(0, Math.min(10000, Math.floor(Number(totalLessons))));
     }
 
     const total = enrollment.totalLessons || enrollment.completedLessons.length;

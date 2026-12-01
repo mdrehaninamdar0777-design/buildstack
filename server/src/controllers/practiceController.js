@@ -100,6 +100,10 @@ async function ensureSeedPractice() {
   }
 }
 
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /**
  * GET /api/practice
  * Browse practice questions filtered by skill, topic, and difficulty.
@@ -111,14 +115,21 @@ export async function getPracticeQuestions(req, res, next) {
     const { skillSlug, topic, difficulty, search } = req.query;
     const filter = {};
 
-    if (skillSlug) filter.skillSlug = skillSlug;
-    if (topic && topic !== "All") filter.topic = topic;
-    if (difficulty && difficulty !== "All") filter.difficulty = difficulty;
-    if (search && search.trim()) {
+    if (typeof skillSlug === "string" && skillSlug.trim()) {
+      filter.skillSlug = skillSlug.trim();
+    }
+    if (typeof topic === "string" && topic.trim() && topic !== "All") {
+      filter.topic = topic.trim();
+    }
+    if (typeof difficulty === "string" && difficulty.trim() && difficulty !== "All") {
+      filter.difficulty = difficulty.trim();
+    }
+    if (typeof search === "string" && search.trim()) {
+      const safeSearch = escapeRegex(search.trim().slice(0, 128));
       filter.$or = [
-        { title: { $regex: search.trim(), $options: "i" } },
-        { description: { $regex: search.trim(), $options: "i" } },
-        { topic: { $regex: search.trim(), $options: "i" } },
+        { title: { $regex: safeSearch, $options: "i" } },
+        { description: { $regex: safeSearch, $options: "i" } },
+        { topic: { $regex: safeSearch, $options: "i" } },
       ];
     }
 
@@ -181,10 +192,18 @@ export async function getPracticeQuestionById(req, res, next) {
  */
 export async function submitPracticeAnswer(req, res, next) {
   try {
+    await ensureSeedPractice();
+
     const { answer } = req.body || {};
 
-    if (answer === undefined || answer === null || String(answer).trim() === "") {
-      return res.status(400).json({ success: false, message: "Answer is required." });
+    if (
+      (typeof answer !== "string" && typeof answer !== "number") ||
+      String(answer).trim() === ""
+    ) {
+      return res.status(400).json({ success: false, message: "Answer must be a non-empty string." });
+    }
+    if (String(answer).trim().length > 1000) {
+      return res.status(400).json({ success: false, message: "Answer must be 1000 characters or fewer." });
     }
 
     const question = await PracticeQuestion.findOne({

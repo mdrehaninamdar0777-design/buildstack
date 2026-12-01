@@ -88,7 +88,7 @@ export default function Hero() {
         </div>
 
         {/* Right Content */}
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50/50 p-3.5 shadow-sm sm:p-6">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50/50 p-3 sm:p-4 lg:p-4.5 xl:p-6 shadow-sm">
           <DashboardLayout mode="preview" />
         </div>
 

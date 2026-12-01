@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   LogOut,
   Settings,
@@ -13,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 export default function ProfileDropdown({ onClose }) {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const [avatarError, setAvatarError] = useState(false);
 
   const handleLogout = async () => {
     onClose?.();
@@ -28,15 +30,19 @@ export default function ProfileDropdown({ onClose }) {
   const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
   const userInitial = (displayName?.[0] || "U").toUpperCase();
   const userEmail = user?.email || "";
+  const avatarSrc = !avatarError && user?.photoURL;
 
   return (
     <div className="absolute right-0 top-14 z-50 w-72 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-lg">
       {/* User */}
       <div className="flex items-center gap-3 border-b border-neutral-200 p-5">
-        {user?.photoURL ? (
+        {avatarSrc ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
           <img
-            src={user.photoURL}
+            src={avatarSrc}
             alt={displayName}
+            referrerPolicy="no-referrer"
+            onError={() => setAvatarError(true)}
             className="h-11 w-11 rounded-full object-cover shadow-xs"
           />
         ) : (

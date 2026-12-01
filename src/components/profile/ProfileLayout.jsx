@@ -12,14 +12,28 @@ import { useUserProfile } from "@/hooks/useUserProfile";
 export default function ProfileLayout() {
   const { displayName, email, photoURL, initials, dbProfile } = useUserProfile();
 
+  const dbAvatar = dbProfile?.avatar;
+  const isDbAvatarUrl =
+    typeof dbAvatar === "string" &&
+    (dbAvatar.startsWith("http://") ||
+      dbAvatar.startsWith("https://") ||
+      dbAvatar.startsWith("data:image/") ||
+      dbAvatar.startsWith("/"));
+
+  const effectivePhotoURL = photoURL || (isDbAvatarUrl ? dbAvatar : null);
+
   // Merge live Firebase user data with MongoDB profile data.
   // MongoDB fields (bio, role, skills, links) take priority over static profileData.
   const profile = {
     ...profileData,
     name: displayName,
     email,
-    avatar: photoURL ? null : initials || profileData.avatar,
-    photoURL: photoURL || null,
+    avatar: effectivePhotoURL
+      ? null
+      : (typeof dbAvatar === "string" && !isDbAvatarUrl && dbAvatar.trim()
+        ? dbAvatar.trim().toUpperCase()
+        : initials || profileData.avatar),
+    photoURL: effectivePhotoURL || null,
     // Override with DB data when available
     role: dbProfile?.role || profileData.role,
   };

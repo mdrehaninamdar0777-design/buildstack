@@ -149,7 +149,7 @@ export default function LearnSidebar({ onLinkClick }) {
           <div className="mt-2 flex items-center gap-2">
             <Flame className="h-5 w-5 fill-orange-500 text-orange-500" />
             <span className="text-xl font-black text-neutral-900">{streakDays}</span>
-            <span className="text-xs font-medium text-neutral-500">Days</span>
+            <span className="text-xs font-medium text-neutral-500">{streakDays === 1 ? "Day" : "Days"}</span>
           </div>
 
           {/* 7-Day Checklist (M T W T F S S) */}

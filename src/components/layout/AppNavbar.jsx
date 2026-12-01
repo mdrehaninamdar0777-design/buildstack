@@ -13,6 +13,12 @@ import {
   Flame,
   Sun,
   Menu,
+  X,
+  Home,
+  Compass,
+  LayoutDashboard,
+  FileText,
+  Bookmark,
 } from "lucide-react";
 import { BuildStackLogo } from "@/components/shared";
 import {
@@ -36,6 +42,7 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
   } = useUserProfile();
 
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [accountDrawerOpen, setAccountDrawerOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
@@ -68,11 +75,12 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
     }
   };
 
+  const [avatarError, setAvatarError] = useState(false);
   const displayName = profileDisplayName || user?.displayName || user?.email?.split("@")[0] || "User";
   const fullName = displayName;
   const userInitial = initials || (displayName?.[0] || "U").toUpperCase();
   const userEmail = user?.email || "";
-  const avatarImage = photoURL || user?.photoURL || null;
+  const avatarImage = (!avatarError && (photoURL || user?.photoURL)) || null;
   const streakDays = dbProfile?.learningStats?.streakDays || 0;
 
   return (
@@ -83,11 +91,24 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
           {/* Mobile hamburger */}
           <button
             type="button"
-            onClick={onToggleMobileSidebar}
-            className="mr-3 rounded-xl p-2 text-neutral-600 hover:bg-neutral-100 lg:hidden"
+            onClick={() => {
+              if (onToggleMobileSidebar) {
+                onToggleMobileSidebar();
+              } else {
+                setMobileNavOpen((prev) => !prev);
+              }
+            }}
+            className={`mr-2 sm:mr-3 rounded-xl p-2 text-neutral-600 hover:bg-neutral-100 ${
+              onToggleMobileSidebar ? "lg:hidden" : "md:hidden"
+            }`}
             aria-label="Toggle navigation"
+            aria-expanded={!onToggleMobileSidebar ? mobileNavOpen : undefined}
           >
-            <Menu className="h-5 w-5" />
+            {mobileNavOpen && !onToggleMobileSidebar ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
           </button>
 
           {/* Logo */}
@@ -149,7 +170,7 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
           </form>
 
           {/* Right Header Controls */}
-          <div className="ml-4 flex items-center gap-3 sm:gap-4">
+          <div className="ml-auto md:ml-4 flex items-center gap-2 sm:gap-4">
 
             {/* Streak Pill */}
             <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-semibold text-neutral-800">
@@ -184,6 +205,8 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
                     <img
                       src={avatarImage}
                       alt={displayName}
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarError(true)}
                       className="h-9 w-9 rounded-full object-cover shadow-xs"
                     />
                   ) : (
@@ -282,6 +305,52 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
 
           </div>
         </div>
+
+        {/* Built-in Mobile Navigation Drawer for pages without a page sidebar */}
+        {!onToggleMobileSidebar && mobileNavOpen && (
+          <div className="border-t border-neutral-100 bg-white px-4 py-4 md:hidden">
+            <form onSubmit={(e) => { handleSearchSubmit(e); setMobileNavOpen(false); }} className="mb-3">
+              <div className="flex h-10 w-full items-center rounded-xl border border-neutral-200 bg-neutral-50 px-3 focus-within:border-neutral-400 focus-within:bg-white">
+                <Search className="mr-2 h-4 w-4 shrink-0 text-neutral-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search roadmaps, skills, topics..."
+                  className="w-full bg-transparent text-xs text-neutral-900 outline-none placeholder:text-neutral-400"
+                />
+              </div>
+            </form>
+
+            <nav className="grid grid-cols-2 gap-1.5" aria-label="Mobile app navigation">
+              {[
+                { label: "Home", href: "/home", icon: Home },
+                { label: "Learn", href: "/learn", icon: Compass },
+                { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+                { label: "Notes", href: "/notes", icon: FileText },
+                { label: "Bookmarks", href: "/learn/bookmarks", icon: Bookmark },
+                { label: "Profile", href: "/profile", icon: User },
+              ].map(({ label, href, icon: Icon }) => {
+                const active = isActive(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMobileNavOpen(false)}
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                      active
+                        ? "bg-neutral-900 text-white"
+                        : "text-neutral-700 hover:bg-neutral-100"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        )}
       </header>
 
       {/* Account Slide-Over Drawer */}

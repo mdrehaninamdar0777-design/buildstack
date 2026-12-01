@@ -35,7 +35,7 @@ export default function HomeHeader() {
             </p>
 
             <p className="mt-1 text-sm font-medium text-neutral-600">
-              Day Streak
+              {streakDays === 1 ? "Day Streak" : "Days Streak"}
             </p>
           </div>
 

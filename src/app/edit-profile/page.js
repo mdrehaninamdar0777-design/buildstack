@@ -160,6 +160,8 @@ function EditProfileFormCard({
                       <img
                         src={avatarSrc}
                         alt="Profile"
+                        referrerPolicy="no-referrer"
+                        onError={() => setProfileImage(null)}
                         className="h-full w-full object-cover"
                       />
                     ) : (

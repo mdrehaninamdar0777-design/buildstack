@@ -109,13 +109,26 @@ export function useUserProfile() {
 
     const firstName = displayName.split(" ")[0];
     const email = user?.email || "";
-    const photoURL = user?.photoURL || null;
+
+    const dbAvatar = activeDbProfile?.avatar;
+    const isDbAvatarUrl =
+      typeof dbAvatar === "string" &&
+      (dbAvatar.startsWith("http://") ||
+        dbAvatar.startsWith("https://") ||
+        dbAvatar.startsWith("data:image/") ||
+        dbAvatar.startsWith("/"));
+
+    const photoURL = user?.photoURL || (isDbAvatarUrl ? dbAvatar : null);
 
     const nameParts = displayName.trim().split(/\s+/);
-    const initials = nameParts
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase() || "")
-      .join("");
+    const initials =
+      nameParts
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase() || "")
+        .join("") ||
+      (typeof dbAvatar === "string" && dbAvatar.length <= 3
+        ? dbAvatar.toUpperCase()
+        : "");
 
     const hour = new Date().getHours();
     const timeGreeting =

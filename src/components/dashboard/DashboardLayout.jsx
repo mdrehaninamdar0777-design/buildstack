@@ -89,7 +89,7 @@ export default function DashboardLayout({ mode = "preview" }) {
         {
           id: 4,
           title: "Current Streak",
-          value: `${streak} days`,
+          value: `${streak} ${streak === 1 ? "day" : "days"}`,
           subtitle: streak > 0 ? "Keep the momentum going!" : "Learn today to start a streak",
           icon: Flame,
         },

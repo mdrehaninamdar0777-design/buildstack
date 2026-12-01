@@ -1,11 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import {
   Zap,
   Flame,
   ArrowRight,
 } from "lucide-react";
+import { useUserProfile } from "@/hooks/useUserProfile";
 
 export default function LearnQuickStart() {
+  const { dbProfile } = useUserProfile();
+  const streakDays = dbProfile?.learningStats?.streakDays || 0;
+
   return (
     <div className="rounded-xl border border-neutral-200 bg-white p-5">
 
@@ -35,7 +41,7 @@ export default function LearnQuickStart() {
             <Flame className="h-5 w-5 fill-orange-500 text-orange-500" />
 
             <span className="text-xl font-semibold text-neutral-900">
-              12
+              {streakDays}
             </span>
           </div>
 
@@ -43,7 +49,7 @@ export default function LearnQuickStart() {
         </div>
 
         <p className="mt-1 text-xs text-neutral-500">
-          Day Streak
+          {streakDays === 1 ? "Day Streak" : "Days Streak"}
         </p>
       </div>
 

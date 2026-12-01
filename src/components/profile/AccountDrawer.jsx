@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -16,6 +16,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useUserProfile } from "@/hooks/useUserProfile";
 
 export default function AccountDrawer({
   isOpen,
@@ -25,6 +26,8 @@ export default function AccountDrawer({
 }) {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { photoURL, initials, dbProfile } = useUserProfile();
+  const [avatarError, setAvatarError] = useState(false);
 
   const handleLogout = async () => {
     onClose();
@@ -38,8 +41,10 @@ export default function AccountDrawer({
   };
 
   const displayName = user?.displayName || user?.email?.split("@")[0] || "Developer";
-  const userInitial = (displayName?.[0] || "U").toUpperCase();
+  const userInitial = initials || (displayName?.[0] || "U").toUpperCase();
   const userHandle = `@${displayName.toLowerCase().replace(/\s+/g, "")}`;
+  const avatarSrc = (!avatarError && (photoURL || user?.photoURL)) || null;
+  const streakDays = dbProfile?.learningStats?.streakDays || 0;
 
   // Close on Escape key
   useEffect(() => {
@@ -82,10 +87,13 @@ export default function AccountDrawer({
 
             {/* User Profile Card */}
             <div className="mt-6 flex items-start gap-4">
-              {user?.photoURL ? (
+              {avatarSrc ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
                 <img
-                  src={user.photoURL}
+                  src={avatarSrc}
                   alt={displayName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarError(true)}
                   className="h-16 w-16 shrink-0 rounded-full object-cover shadow-sm"
                 />
               ) : (
@@ -102,7 +110,7 @@ export default function AccountDrawer({
                 <div className="mt-2.5 flex items-center gap-2">
                   <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-xs font-semibold text-neutral-800">
                     <Flame className="h-3.5 w-3.5 fill-orange-500 text-orange-500" />
-                    <span>12 Day Streak</span>
+                    <span>{streakDays} {streakDays === 1 ? "Day" : "Days"} Streak</span>
                   </div>
                 </div>
 

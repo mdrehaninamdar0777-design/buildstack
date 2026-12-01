@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -37,7 +38,7 @@ const navigation = [
   {
     label: "Bookmarks",
     icon: Bookmark,
-    href: "/bookmarks",
+    href: "/learn/bookmarks",
   },
   {
     label: "Notes",
@@ -49,6 +50,7 @@ const navigation = [
 export default function DashboardSidebar({ mode = "full" }) {
   const isPreview = mode === "preview";
   const { displayName, email, photoURL, initials } = useUserProfile();
+  const [avatarError, setAvatarError] = useState(false);
 
   const userDisplayName = isPreview
     ? displayName || "Developer"
@@ -59,6 +61,7 @@ export default function DashboardSidebar({ mode = "full" }) {
     : "@developer";
 
   const userInitial = initials || "U";
+  const avatarSrc = !avatarError && photoURL;
 
   return (
     <aside
@@ -89,15 +92,13 @@ export default function DashboardSidebar({ mode = "full" }) {
           <Link
             key={label}
             href={href || "/dashboard"}
-            className={`flex items-center rounded-lg font-medium transition-colors duration-200 ${
-              isPreview
+            className={`flex items-center rounded-lg font-medium transition-colors duration-200 ${isPreview
                 ? "gap-2 px-3 py-2 text-sm"
                 : "gap-3 px-3 py-2.5 text-base"
-            } ${
-              active
+              } ${active
                 ? "bg-neutral-100 text-neutral-900"
                 : "text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900"
-            }`}
+              }`}
           >
             <Icon
               className={
@@ -114,11 +115,10 @@ export default function DashboardSidebar({ mode = "full" }) {
 
       <Link
         href="/settings"
-        className={`flex items-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-neutral-900 ${
-          isPreview
+        className={`flex items-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-neutral-900 ${isPreview
             ? "gap-2 px-3 py-2 text-sm"
             : "gap-3 px-3 py-2.5 text-base"
-        }`}
+          }`}
       >
         <Settings
           className={
@@ -146,11 +146,13 @@ export default function DashboardSidebar({ mode = "full" }) {
               : "flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-black text-base font-semibold text-white"
           }
         >
-          {photoURL ? (
+          {avatarSrc ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
-              src={photoURL}
+              src={avatarSrc}
               alt={userDisplayName}
+              referrerPolicy="no-referrer"
+              onError={() => setAvatarError(true)}
               className="h-full w-full object-cover"
             />
           ) : (

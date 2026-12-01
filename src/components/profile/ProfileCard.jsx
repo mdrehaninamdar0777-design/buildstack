@@ -1,21 +1,43 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 
 export default function ProfileCard({ profile }) {
+  const [imgError, setImgError] = useState(false);
+
+  const isAvatarUrl =
+    typeof profile.avatar === "string" &&
+    (profile.avatar.startsWith("http://") ||
+      profile.avatar.startsWith("https://") ||
+      profile.avatar.startsWith("data:image/") ||
+      profile.avatar.startsWith("/"));
+
+  const imageSrc =
+    !imgError && (profile.photoURL || (isAvatarUrl ? profile.avatar : null));
+
+  const fallbackInitial =
+    (profile.avatar && !isAvatarUrl ? profile.avatar : null) ||
+    (profile.name ? profile.name.trim()[0]?.toUpperCase() : "U");
+
   return (
     <section className="rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         {/* Avatar */}
         <div className="relative shrink-0">
           <div className="flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-neutral-100 text-6xl font-medium text-neutral-900">
-            {profile.photoURL ? (
+            {imageSrc ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
               <img
-                src={profile.photoURL}
+                src={imageSrc}
                 alt={profile.name}
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
                 className="h-full w-full object-cover"
               />
             ) : (
-              profile.avatar
+              fallbackInitial
             )}
           </div>
 

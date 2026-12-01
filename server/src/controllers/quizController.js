@@ -266,8 +266,12 @@ export async function getQuizzes(req, res, next) {
 
     const { skillSlug, roadmapSlug } = req.query;
     const filter = {};
-    if (skillSlug) filter.skillSlug = skillSlug;
-    if (roadmapSlug) filter.roadmapSlug = roadmapSlug;
+    if (typeof skillSlug === "string" && skillSlug.trim()) {
+      filter.skillSlug = skillSlug.trim();
+    }
+    if (typeof roadmapSlug === "string" && roadmapSlug.trim()) {
+      filter.roadmapSlug = roadmapSlug.trim();
+    }
 
     const quizzes = await Quiz.find(filter).select("-questions.correctIndex");
 
@@ -309,9 +313,11 @@ export async function getQuizById(req, res, next) {
  */
 export async function submitQuiz(req, res, next) {
   try {
+    await ensureSeedQuizzes();
+
     const { answers } = req.body || {}; // array of { questionId, selectedIndex }
 
-    if (!Array.isArray(answers)) {
+    if (!Array.isArray(answers) || answers.length > 200) {
       return res.status(400).json({ success: false, message: "Answers array is required." });
     }
 
@@ -328,8 +334,17 @@ export async function submitQuiz(req, res, next) {
     const answerBreakdown = [];
 
     for (const q of quiz.questions) {
-      const userSubmission = answers.find((a) => a.questionId === q.id);
-      const selectedIndex = userSubmission !== undefined ? Number(userSubmission.selectedIndex) : -1;
+      const userSubmission = answers.find(
+        (a) => a && typeof a === "object" && a.questionId === q.id
+      );
+      const rawIdx = userSubmission?.selectedIndex;
+      const selectedIndex =
+        typeof rawIdx === "number" &&
+        Number.isInteger(rawIdx) &&
+        rawIdx >= 0 &&
+        rawIdx < q.options.length
+          ? rawIdx
+          : -1;
       const isCorrect = selectedIndex === q.correctIndex;
 
       if (isCorrect) score += 1;
@@ -426,9 +441,15 @@ export async function submitQuiz(req, res, next) {
  */
 export async function getQuizAttempts(req, res, next) {
   try {
+    const quiz = await Quiz.findOne({
+      $or: [{ quizId: req.params.id }, { _id: req.params.id.match(/^[0-9a-fA-F]{24}$/) ? req.params.id : null }],
+    }).select("quizId");
+
+    const targetQuizId = quiz ? quiz.quizId : req.params.id;
+
     const attempts = await QuizAttempt.find({
       firebaseUid: req.user.uid,
-      quizId: req.params.id,
+      quizId: targetQuizId,
     }).sort({ createdAt: -1 });
 
     return res.status(200).json({

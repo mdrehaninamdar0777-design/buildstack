@@ -10,7 +10,7 @@ export default function StatsSection({
     <section
       className={
         isPreview
-          ? "grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3"
+          ? "grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5"
           : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
       }
     >

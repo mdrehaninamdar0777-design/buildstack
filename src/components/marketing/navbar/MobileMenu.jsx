@@ -30,7 +30,7 @@ export default function MobileMenu() {
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <div className="lg:hidden">
+    <div className="md:hidden">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}

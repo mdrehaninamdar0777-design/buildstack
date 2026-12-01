@@ -28,10 +28,36 @@ export async function addBookmark(req, res, next) {
   try {
     const { id, type, title, category, level, progress, href, savedOn } = req.body || {};
 
-    if (!id || !title || !href) {
+    if (
+      typeof id !== "string" || !id.trim() ||
+      typeof title !== "string" || !title.trim() ||
+      typeof href !== "string" || !href.trim()
+    ) {
       return res.status(400).json({
         success: false,
-        message: "id, title, and href are required.",
+        message: "id, title, and href must be non-empty strings.",
+      });
+    }
+
+    const cleanId = id.trim();
+    const cleanTitle = title.trim();
+    const cleanHref = href.trim();
+
+    if (cleanId.length > 128 || cleanTitle.length > 200 || cleanHref.length > 512) {
+      return res.status(400).json({
+        success: false,
+        message: "Bookmark fields exceed maximum allowed length.",
+      });
+    }
+
+    if (
+      !cleanHref.startsWith("/") &&
+      !cleanHref.startsWith("https://") &&
+      !cleanHref.startsWith("http://")
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "href must be a relative path or an http(s) URL.",
       });
     }
 
@@ -41,7 +67,7 @@ export async function addBookmark(req, res, next) {
     }
 
     user.bookmarks = user.bookmarks || [];
-    const exists = user.bookmarks.some((b) => b.id === id);
+    const exists = user.bookmarks.some((b) => b.id === cleanId);
     if (exists) {
       return res.status(200).json({
         success: true,
@@ -50,15 +76,23 @@ export async function addBookmark(req, res, next) {
       });
     }
 
+    const numProgress = Number(progress);
+    const safeProgress = Number.isFinite(numProgress)
+      ? Math.max(0, Math.min(100, Math.round(numProgress)))
+      : 0;
+
     const newBookmark = {
-      id: String(id),
-      type: type || "resource",
-      title: String(title).trim(),
-      category: category || "",
-      level: level || "",
-      progress: Number(progress) || 0,
-      href: String(href).trim(),
-      savedOn: savedOn || new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      id: cleanId,
+      type: typeof type === "string" && type.trim() ? type.trim().slice(0, 32) : "resource",
+      title: cleanTitle,
+      category: typeof category === "string" ? category.trim().slice(0, 64) : "",
+      level: typeof level === "string" ? level.trim().slice(0, 32) : "",
+      progress: safeProgress,
+      href: cleanHref,
+      savedOn:
+        typeof savedOn === "string" && savedOn.trim()
+          ? savedOn.trim().slice(0, 64)
+          : new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
       createdAt: new Date(),
     };
 
