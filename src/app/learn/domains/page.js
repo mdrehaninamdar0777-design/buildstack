@@ -2,11 +2,8 @@ import Link from "next/link";
 import { Star, ArrowRight } from "lucide-react";
 import {
   DomainHeader,
-  DomainFilters,
-  DomainGrid,
+  DomainExplorer,
 } from "@/components/learn/domains";
-
-import { domains } from "@/data/learn/domains.data";
 
 export default function DomainsPage() {
   return (
@@ -14,11 +11,7 @@ export default function DomainsPage() {
       <DomainHeader />
 
       <div className="mt-6">
-        <DomainFilters />
-      </div>
-
-      <div className="mt-6">
-        <DomainGrid domains={domains} />
+        <DomainExplorer />
       </div>
 
       {/* Assessment Banner matching Image 8 */}

@@ -10,7 +10,6 @@ export default function SkillOverviewCards({ skill }) {
       <InfoCard
         icon={CircleHelp}
         title="Overview"
-        action="View Overview →"
       >
         {skill.overview}
       </InfoCard>
@@ -18,7 +17,6 @@ export default function SkillOverviewCards({ skill }) {
       <InfoCard
         icon={CheckCircle2}
         title="Prerequisites"
-        action="View All Prerequisites →"
       >
         <ul className="space-y-3">
           {skill.prerequisites?.map((item) => (
@@ -30,7 +28,6 @@ export default function SkillOverviewCards({ skill }) {
       <InfoCard
         icon={Target}
         title="Learning Outcomes"
-        action="View All Outcomes →"
       >
         <ul className="space-y-3">
           {skill.outcomes?.map((item) => (
@@ -42,9 +39,9 @@ export default function SkillOverviewCards({ skill }) {
   );
 }
 
-function InfoCard({ icon: Icon, title, action, children }) {
+function InfoCard({ icon: Icon, title, children }) {
   return (
-    <section className="flex min-h-[230px] flex-col rounded-2xl border border-neutral-200 bg-white p-5">
+    <section className="flex min-h-[210px] flex-col rounded-2xl border border-neutral-200 bg-white p-5">
       <div className="flex items-center gap-3">
         <Icon className="h-6 w-6 text-neutral-800" />
 
@@ -56,13 +53,6 @@ function InfoCard({ icon: Icon, title, action, children }) {
       <div className="mt-5 text-sm leading-7 text-neutral-600">
         {children}
       </div>
-
-      <button
-        type="button"
-        className="mt-auto pt-5 text-left text-sm font-semibold text-neutral-900"
-      >
-        {action}
-      </button>
     </section>
   );
 }

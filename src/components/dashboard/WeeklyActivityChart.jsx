@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/contexts/ThemeContext";
 
 function CustomTooltip({ active, payload, label }) {
   if (!active || !payload?.length) {
@@ -29,14 +30,14 @@ function CustomTooltip({ active, payload, label }) {
   );
 }
 
-function CustomDot({ cx, cy }) {
+function CustomDot({ cx, cy, isDark }) {
   return (
     <Dot
       cx={cx}
       cy={cy}
       r={3.5}
       fill="#2563eb"
-      stroke="#ffffff"
+      stroke={isDark ? "#111114" : "#ffffff"}
       strokeWidth={2}
     />
   );
@@ -47,6 +48,8 @@ export default function WeeklyActivityChart({
   mode = "full",
 }) {
   const isPreview = mode === "preview";
+  const { resolvedTheme, mounted } = useTheme();
+  const isDark = mounted && resolvedTheme === "dark";
 
   return (
     <div
@@ -78,7 +81,7 @@ export default function WeeklyActivityChart({
               <stop
                 offset="0%"
                 stopColor="#2563eb"
-                stopOpacity={0.16}
+                stopOpacity={isDark ? 0.28 : 0.16}
               />
               <stop
                 offset="100%"
@@ -90,7 +93,7 @@ export default function WeeklyActivityChart({
 
           <CartesianGrid
             vertical={false}
-            stroke="#f1f5f9"
+            stroke={isDark ? "#27272a" : "#f1f5f9"}
           />
 
           <XAxis
@@ -98,7 +101,7 @@ export default function WeeklyActivityChart({
             axisLine={false}
             tickLine={false}
             tick={{
-              fill: "#737373",
+              fill: isDark ? "#a1a1aa" : "#737373",
               fontSize: isPreview ? 10 : 12,
             }}
           />
@@ -108,7 +111,7 @@ export default function WeeklyActivityChart({
             tickLine={false}
             width={isPreview ? 26 : 32}
             tick={{
-              fill: "#737373",
+              fill: isDark ? "#a1a1aa" : "#737373",
               fontSize: isPreview ? 10 : 12,
             }}
           />
@@ -131,9 +134,9 @@ export default function WeeklyActivityChart({
           <Line
             type="monotone"
             dataKey="hours"
-            stroke="#2563eb"
+            stroke={isDark ? "#60a5fa" : "#2563eb"}
             strokeWidth={isPreview ? 2 : 2.5}
-            dot={<CustomDot />}
+            dot={<CustomDot isDark={isDark} />}
             activeDot={{
               r: isPreview ? 4.5 : 6,
             }}

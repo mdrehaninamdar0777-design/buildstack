@@ -37,6 +37,7 @@ export default function SkillFilters({
         onChange={onCategoryChange}
         options={[
           { value: "all", label: "All Categories" },
+          { value: "Frontend", label: "Frontend" },
           { value: "Web Development", label: "Web Development" },
           { value: "Backend Development", label: "Backend Development" },
           { value: "Database", label: "Database" },

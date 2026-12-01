@@ -107,7 +107,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/learn/domains" className="text-neutral-500 transition hover:text-neutral-900">
+                <Link href="/notes" className="text-neutral-500 transition hover:text-neutral-900">
                   Notes
                 </Link>
               </li>
@@ -127,22 +127,22 @@ export default function Footer() {
 
             <ul className="mt-4 space-y-2.5 text-xs">
               <li>
-                <Link href="/privacy" className="text-neutral-500 transition hover:text-neutral-900">
+                <Link href="/support#privacy" className="text-neutral-500 transition hover:text-neutral-900">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="text-neutral-500 transition hover:text-neutral-900">
+                <Link href="/support#terms" className="text-neutral-500 transition hover:text-neutral-900">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="/refund" className="text-neutral-500 transition hover:text-neutral-900">
+                <Link href="/support#refund" className="text-neutral-500 transition hover:text-neutral-900">
                   Refund Policy
                 </Link>
               </li>
               <li>
-                <Link href="/cookies" className="text-neutral-500 transition hover:text-neutral-900">
+                <Link href="/support#cookies" className="text-neutral-500 transition hover:text-neutral-900">
                   Cookies
                 </Link>
               </li>
@@ -157,7 +157,7 @@ export default function Footer() {
 
             <ul className="mt-4 space-y-2.5 text-xs">
               <li>
-                <Link href="/help" className="text-neutral-500 transition hover:text-neutral-900">
+                <Link href="/support" className="text-neutral-500 transition hover:text-neutral-900">
                   Help Center
                 </Link>
               </li>
@@ -167,12 +167,12 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/guides" className="text-neutral-500 transition hover:text-neutral-900">
+                <Link href="/learn/roadmaps" className="text-neutral-500 transition hover:text-neutral-900">
                   Guides
                 </Link>
               </li>
               <li>
-                <Link href="/feedback" className="text-neutral-500 transition hover:text-neutral-900">
+                <Link href="/contact?topic=feedback" className="text-neutral-500 transition hover:text-neutral-900">
                   Feedback
                 </Link>
               </li>

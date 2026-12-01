@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { BuildStackLogo } from "@/components/shared";
+import { BuildStackLogo, ThemeToggle } from "@/components/shared";
 import NavLinks from "./NavLinks";
 import SearchBar, { MobileSearchTrigger } from "./SearchBar";
 import AuthButtons from "./AuthButtons";
@@ -20,6 +19,7 @@ export default function LandingNavbar() {
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:gap-4">
           <MobileSearchTrigger className="lg:hidden" />
+          <ThemeToggle className="h-10 w-10 rounded-full sm:rounded-xl" />
 
           <AuthButtons variant="desktop" className="hidden lg:flex" />
           <AuthButtons variant="compact" className="hidden sm:flex lg:hidden" />

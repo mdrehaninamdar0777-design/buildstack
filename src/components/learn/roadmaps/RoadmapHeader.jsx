@@ -25,7 +25,7 @@ export default function RoadmapHeader() {
 
       {/* How Roadmaps Work */}
       <Link
-        href="#"
+        href="/support#roadmaps"
         className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm font-semibold text-neutral-900 shadow-sm transition hover:border-neutral-300 hover:bg-neutral-50"
       >
         <Play className="h-4 w-4" strokeWidth={2} />

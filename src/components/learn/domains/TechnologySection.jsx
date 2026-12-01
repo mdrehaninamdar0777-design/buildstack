@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ArrowRight,
   Code2,
@@ -43,13 +44,13 @@ export default function TechnologySection({
           </span>
         </div>
 
-        <button
-          type="button"
+        <Link
+          href="/learn/skills"
           className="hidden items-center gap-2 text-sm font-medium text-neutral-700 hover:text-neutral-900 sm:flex"
         >
           View All
           <ArrowRight className="h-4 w-4" />
-        </button>
+        </Link>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

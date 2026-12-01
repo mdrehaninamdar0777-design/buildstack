@@ -26,7 +26,12 @@ export default function AccountDrawer({
 }) {
   const router = useRouter();
   const { user, logout } = useAuth();
-  const { photoURL, initials, dbProfile } = useUserProfile();
+  const {
+    displayName: profileDisplayName,
+    photoURL,
+    initials,
+    dbProfile,
+  } = useUserProfile();
   const [avatarError, setAvatarError] = useState(false);
 
   const handleLogout = async () => {
@@ -40,7 +45,8 @@ export default function AccountDrawer({
     }
   };
 
-  const displayName = user?.displayName || user?.email?.split("@")[0] || "Developer";
+  const displayName =
+    profileDisplayName || user?.displayName || user?.email?.split("@")[0] || "Developer";
   const userInitial = initials || (displayName?.[0] || "U").toUpperCase();
   const userHandle = `@${displayName.toLowerCase().replace(/\s+/g, "")}`;
   const avatarSrc = (!avatarError && (photoURL || user?.photoURL)) || null;
@@ -232,6 +238,18 @@ export default function AccountDrawer({
                 </span>
                 <ChevronRight className="h-4 w-4 text-neutral-400" />
               </button>
+
+              <Link
+                href="/settings"
+                onClick={onClose}
+                className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-50"
+              >
+                <span className="flex items-center gap-3">
+                  <Settings className="h-4 w-4 text-neutral-500" />
+                  Settings
+                </span>
+                <ChevronRight className="h-4 w-4 text-neutral-400" />
+              </Link>
 
               <button
                 type="button"

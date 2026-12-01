@@ -1,8 +1,39 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --surface-page: #fafafa;
+  --surface-card: #ffffff;
+  --surface-subtle: #fafafa;
+  --surface-muted: #f5f5f5;
+  --surface-hover: #f5f5f5;
+  --border-default: #e5e5e5;
+  --border-subtle: #f5f5f5;
+  --border-strong: #d4d4d4;
+  --text-primary: #171717;
+  --text-secondary: #404040;
+  --text-muted: #737373;
+  --text-faint: #a3a3a3;
+}
+
+html.dark {
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --surface-page: #09090b;
+  --surface-card: #111114;
+  --surface-subtle: #18181b;
+  --surface-muted: #27272a;
+  --surface-hover: #1f1f24;
+  --border-default: #27272a;
+  --border-subtle: #1e1e23;
+  --border-strong: #3f3f46;
+  --text-primary: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --text-faint: #71717a;
 }
 
 @theme inline {
@@ -12,15 +43,320 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+html.dark select,
+html.dark input,
+html.dark textarea {
+  color-scheme: dark;
+}
+
+/*
+ * Centralized dark-mode surface, border, text, and interactive token mappings.
+ * Wrapped inside `@layer utilities` with `:where(html.dark)` (specificity 0,1,0)
+ * so explicit `dark:*` utilities (specificity 0,2,0 via `:is(.dark, .dark *)`)
+ * always take precedence when a component needs specialized styling.
+ */
+@layer utilities {
+  /* Core Backgrounds */
+  :where(html.dark) .bg-white {
+    background-color: var(--surface-card);
+  }
+  :where(html.dark) .bg-white\/80 {
+    background-color: rgba(17, 17, 20, 0.85);
+  }
+  :where(html.dark) .bg-neutral-50 {
+    background-color: var(--surface-page);
+  }
+  :where(html.dark) .bg-neutral-50\/50 {
+    background-color: rgba(24, 24, 27, 0.55);
+  }
+  :where(html.dark) .bg-neutral-50\/60 {
+    background-color: rgba(24, 24, 27, 0.65);
+  }
+  :where(html.dark) .bg-neutral-50\/70 {
+    background-color: rgba(24, 24, 27, 0.75);
+  }
+  :where(html.dark) .bg-neutral-100 {
+    background-color: var(--surface-muted);
+  }
+  :where(html.dark) .bg-neutral-200 {
+    background-color: #3f3f46;
+  }
+
+  /* High-Contrast Primary Neutral Surfaces (buttons, active tabs, badges) */
+  :where(html.dark) .bg-black {
+    background-color: #f4f4f5;
+  }
+  :where(html.dark) .bg-neutral-900 {
+    background-color: #f4f4f5;
+  }
+  :where(html.dark) .bg-neutral-800 {
+    background-color: #e4e4e7;
+  }
+  :where(html.dark) .bg-neutral-700 {
+    background-color: #d4d4d8;
+  }
+  :where(html.dark) .bg-black.text-white,
+  :where(html.dark) .bg-neutral-900.text-white,
+  :where(html.dark) .bg-neutral-800.text-white,
+  :where(html.dark) .bg-black .text-white,
+  :where(html.dark) .bg-neutral-900 .text-white,
+  :where(html.dark) .bg-neutral-800 .text-white {
+    color: #09090b;
+  }
+  :where(html.dark) .bg-black .fill-white,
+  :where(html.dark) .bg-neutral-900 .fill-white {
+    fill: #09090b;
+  }
+  :where(html.dark) .bg-black .text-neutral-300,
+  :where(html.dark) .bg-neutral-900 .text-neutral-300 {
+    color: #52525b;
+  }
+  :where(html.dark) .bg-black .border-white,
+  :where(html.dark) .bg-neutral-900 .border-white {
+    border-color: #09090b;
+  }
+
+  /* Typography Hierarchy */
+  :where(html.dark) .text-black,
+  :where(html.dark) .text-neutral-950,
+  :where(html.dark) .text-neutral-900 {
+    color: var(--text-primary);
+  }
+  :where(html.dark) .text-neutral-800,
+  :where(html.dark) .text-neutral-700 {
+    color: var(--text-secondary);
+  }
+  :where(html.dark) .text-neutral-600,
+  :where(html.dark) .text-neutral-500 {
+    color: var(--text-muted);
+  }
+  :where(html.dark) .text-neutral-400 {
+    color: var(--text-faint);
+  }
+  :where(html.dark) .text-neutral-300 {
+    color: #52525b;
+  }
+  :where(html.dark) .placeholder\:text-neutral-400::placeholder {
+    color: #71717a;
+  }
+
+  /* Borders, Dividers & Rings */
+  :where(html.dark) .border-neutral-100 {
+    border-color: var(--border-subtle);
+  }
+  :where(html.dark) .border-neutral-200 {
+    border-color: var(--border-default);
+  }
+  :where(html.dark) .border-neutral-300,
+  :where(html.dark) .border-neutral-400 {
+    border-color: var(--border-strong);
+  }
+  :where(html.dark) .border-black,
+  :where(html.dark) .border-neutral-900 {
+    border-color: #f4f4f5;
+  }
+  :where(html.dark) .border-white {
+    border-color: var(--surface-card);
+  }
+  :where(html.dark) .divide-neutral-100 > :not(:last-child) {
+    border-color: var(--border-subtle);
+  }
+  :where(html.dark) .divide-neutral-200 > :not(:last-child) {
+    border-color: var(--border-default);
+  }
+  :where(html.dark) .ring-neutral-100 {
+    --tw-ring-color: var(--border-subtle);
+  }
+  :where(html.dark) .ring-neutral-200 {
+    --tw-ring-color: var(--border-default);
+  }
+  :where(html.dark) .ring-black {
+    --tw-ring-color: #f4f4f5;
+  }
+  :where(html.dark) .ring-black\/5,
+  :where(html.dark) .ring-black\/10 {
+    --tw-ring-color: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Hover, Focus & Pseudo-Element States */
+  :where(html.dark) .hover\:bg-neutral-50:hover,
+  :where(html.dark) .hover\:bg-neutral-50\/60:hover {
+    background-color: var(--surface-hover);
+  }
+  :where(html.dark) .hover\:bg-neutral-100:hover {
+    background-color: var(--surface-muted);
+  }
+  :where(html.dark) .hover\:bg-neutral-200:hover {
+    background-color: #3f3f46;
+  }
+  :where(html.dark) .hover\:bg-black:hover,
+  :where(html.dark) .hover\:bg-neutral-700:hover,
+  :where(html.dark) .hover\:bg-neutral-800:hover,
+  :where(html.dark) .hover\:bg-neutral-900:hover {
+    background-color: #ffffff;
+  }
+  :where(html.dark) .group:hover .group-hover\:bg-neutral-900 {
+    background-color: #f4f4f5;
+  }
+  :where(html.dark) .group:hover .group-hover\:text-white {
+    color: #09090b;
+  }
+  :where(html.dark) .group:hover .group-hover\:text-black,
+  :where(html.dark) .group:hover .group-hover\:text-neutral-900 {
+    color: #ffffff;
+  }
+  :where(html.dark) .group:hover .group-hover\:border-neutral-300,
+  :where(html.dark) .group:hover .group-hover\:border-neutral-400 {
+    border-color: #52525b;
+  }
+  :where(html.dark) .group:hover .group-hover\:border-neutral-900 {
+    border-color: #f4f4f5;
+  }
+  :where(html.dark) .hover\:text-black:hover,
+  :where(html.dark) .hover\:text-neutral-900:hover {
+    color: #ffffff;
+  }
+  :where(html.dark) .hover\:text-neutral-700:hover,
+  :where(html.dark) .hover\:text-neutral-600:hover {
+    color: var(--text-secondary);
+  }
+  :where(html.dark) .hover\:border-neutral-300:hover,
+  :where(html.dark) .hover\:border-neutral-400:hover {
+    border-color: #52525b;
+  }
+  :where(html.dark) .hover\:border-black:hover,
+  :where(html.dark) .hover\:border-neutral-900:hover {
+    border-color: #f4f4f5;
+  }
+  :where(html.dark) .focus\:border-black:focus,
+  :where(html.dark) .focus\:border-neutral-400:focus,
+  :where(html.dark) .focus-within\:border-neutral-400:focus-within {
+    border-color: #71717a;
+  }
+  :where(html.dark) .focus-within\:bg-white:focus-within {
+    background-color: var(--surface-subtle);
+  }
+  :where(html.dark) .focus\:ring-neutral-100:focus {
+    --tw-ring-color: #27272a;
+  }
+  :where(html.dark) .focus\:ring-black\/10:focus,
+  :where(html.dark) .focus-within\:ring-black\/5:focus-within {
+    --tw-ring-color: rgba(255, 255, 255, 0.14);
+  }
+  :where(html.dark) .after\:bg-black::after {
+    background-color: #f4f4f5;
+  }
+  :where(html.dark) .accent-neutral-900 {
+    accent-color: #f4f4f5;
+  }
+  :where(html.dark) .fill-neutral-900 {
+    fill: #f4f4f5;
+  }
+  :where(html.dark) .fill-neutral-700 {
+    fill: #d4d4d8;
+  }
+
+  /* Semantic Status Surfaces & Accessible Dark-Mode Text */
+  :where(html.dark) .bg-emerald-50,
+  :where(html.dark) .bg-emerald-50\/40,
+  :where(html.dark) .bg-emerald-100,
+  :where(html.dark) .bg-green-100 {
+    background-color: rgba(16, 185, 129, 0.14);
+  }
+  :where(html.dark) .border-emerald-100,
+  :where(html.dark) .border-emerald-100\/80,
+  :where(html.dark) .border-emerald-200 {
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+  :where(html.dark) .text-emerald-600,
+  :where(html.dark) .text-emerald-700,
+  :where(html.dark) .text-emerald-800,
+  :where(html.dark) .text-emerald-900,
+  :where(html.dark) .text-green-700 {
+    color: #6ee7b7;
+  }
+
+  :where(html.dark) .bg-amber-50,
+  :where(html.dark) .bg-amber-100,
+  :where(html.dark) .bg-yellow-100 {
+    background-color: rgba(245, 158, 11, 0.14);
+  }
+  :where(html.dark) .border-amber-200 {
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+  :where(html.dark) .text-amber-600,
+  :where(html.dark) .text-amber-700,
+  :where(html.dark) .text-amber-800,
+  :where(html.dark) .text-amber-900,
+  :where(html.dark) .text-amber-950,
+  :where(html.dark) .text-yellow-700 {
+    color: #fcd34d;
+  }
+
+  :where(html.dark) .bg-red-50,
+  :where(html.dark) .bg-red-50\/40,
+  :where(html.dark) .bg-red-100 {
+    background-color: rgba(239, 68, 68, 0.14);
+  }
+  :where(html.dark) .border-red-100,
+  :where(html.dark) .border-red-200 {
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+  :where(html.dark) .text-red-500,
+  :where(html.dark) .text-red-600,
+  :where(html.dark) .text-red-700,
+  :where(html.dark) .text-red-900 {
+    color: #fca5a5;
+  }
+  :where(html.dark) .hover\:bg-red-50:hover {
+    background-color: rgba(239, 68, 68, 0.16);
+  }
+  :where(html.dark) .hover\:bg-red-100:hover {
+    background-color: rgba(239, 68, 68, 0.24);
+  }
+
+  :where(html.dark) .bg-blue-50,
+  :where(html.dark) .bg-blue-100 {
+    background-color: rgba(59, 130, 246, 0.14);
+  }
+  :where(html.dark) .border-blue-100 {
+    border-color: rgba(59, 130, 246, 0.3);
+  }
+  :where(html.dark) .text-blue-600,
+  :where(html.dark) .text-blue-700 {
+    color: #93c5fd;
+  }
+
+  :where(html.dark) .bg-cyan-50 {
+    background-color: rgba(6, 182, 212, 0.14);
+  }
+  :where(html.dark) .border-cyan-100 {
+    border-color: rgba(6, 182, 212, 0.3);
+  }
+  :where(html.dark) .text-cyan-600 {
+    color: #67e8f9;
+  }
+
+  :where(html.dark) .bg-purple-50 {
+    background-color: rgba(168, 85, 247, 0.14);
+  }
+  :where(html.dark) .border-purple-100 {
+    border-color: rgba(168, 85, 247, 0.3);
+  }
+  :where(html.dark) .text-purple-600 {
+    color: #d8b4fe;
+  }
+
+  :where(html.dark) .bg-orange-50 {
+    background-color: rgba(249, 115, 22, 0.14);
+  }
+  :where(html.dark) .text-orange-600 {
+    color: #fdba74;
+  }
 }

@@ -41,13 +41,13 @@ export default function ProfileCard({ profile }) {
             )}
           </div>
 
-          <button
-            type="button"
-            aria-label="Change profile picture"
+          <Link
+            href="/edit-profile"
+            aria-label="Edit profile"
             className="absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-sm transition hover:bg-neutral-50"
           >
             <Pencil className="h-4 w-4 text-neutral-700" />
-          </button>
+          </Link>
         </div>
 
         {/* Profile information */}
@@ -75,4 +75,4 @@ export default function ProfileCard({ profile }) {
       </div>
     </section>
   );
-}
+}

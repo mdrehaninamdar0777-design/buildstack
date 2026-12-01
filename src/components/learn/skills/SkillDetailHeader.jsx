@@ -1,16 +1,82 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   BarChart3,
   BookOpen,
   Clock3,
   Folder,
-  CheckCircle2,
   Bookmark,
   Play,
   Check,
+  Loader2,
 } from "lucide-react";
 import { TechIcon } from "@/components/shared";
+import { useAuth } from "@/contexts/AuthContext";
+import { getBookmarks, addBookmark, removeBookmark } from "@/lib/api";
 
-export default function SkillDetailHeader({ skill }) {
+export default function SkillDetailHeader({ skill, onResumeLearning }) {
+  const { user } = useAuth();
+  const router = useRouter();
+  const bookmarkId = `skill-${skill.slug}`;
+
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [bookmarkBusy, setBookmarkBusy] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+
+    getBookmarks()
+      .then((res) => {
+        if (!active || !res?.success) return;
+        const found = (res.bookmarks || []).some(
+          (b) => b.id === bookmarkId || b.id === skill.slug || b.href === `/learn/skills/${skill.slug}`
+        );
+        setIsBookmarked(found);
+      })
+      .catch((err) => {
+        console.error("[SkillDetailHeader] Failed to load bookmarks:", err);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user, bookmarkId, skill.slug]);
+
+  const handleToggleBookmark = async () => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    if (bookmarkBusy) return;
+
+    const nextState = !isBookmarked;
+    setIsBookmarked(nextState);
+    setBookmarkBusy(true);
+
+    try {
+      if (nextState) {
+        await addBookmark({
+          id: bookmarkId,
+          type: "skill",
+          title: skill.name,
+          category: skill.category || "",
+          level: skill.level || "",
+          progress: skill.progress || 0,
+          href: `/learn/skills/${skill.slug}`,
+        });
+      } else {
+        await removeBookmark(bookmarkId);
+      }
+    } catch (err) {
+      console.error("[SkillDetailHeader] Bookmark toggle failed:", err);
+      setIsBookmarked(!nextState);
+    } finally {
+      setBookmarkBusy(false);
+    }
+  };
 
   return (
     <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs lg:p-8">
@@ -94,6 +160,7 @@ export default function SkillDetailHeader({ skill }) {
           <div className="mt-5 space-y-2.5">
             <button
               type="button"
+              onClick={onResumeLearning}
               className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-black text-xs font-semibold text-white transition hover:bg-neutral-800"
             >
               <Play className="h-3.5 w-3.5 fill-white" />
@@ -102,10 +169,20 @@ export default function SkillDetailHeader({ skill }) {
 
             <button
               type="button"
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50"
+              onClick={handleToggleBookmark}
+              disabled={bookmarkBusy}
+              aria-pressed={isBookmarked}
+              className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition disabled:opacity-60 ${isBookmarked
+                  ? "border-neutral-900 bg-neutral-900 text-white hover:bg-neutral-800"
+                  : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50"
+                }`}
             >
-              <Bookmark className="h-3.5 w-3.5" />
-              Bookmark
+              {bookmarkBusy ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? "fill-current" : ""}`} />
+              )}
+              {isBookmarked ? "Bookmarked" : "Bookmark"}
             </button>
           </div>
         </div>

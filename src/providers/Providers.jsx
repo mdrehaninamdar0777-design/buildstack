@@ -12,7 +12,15 @@
  */
 
 import { AuthProvider } from "@/contexts/AuthContext";
+import { UserProfileProvider } from "@/contexts/UserProfileContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 export default function Providers({ children }) {
-  return <AuthProvider>{children}</AuthProvider>;
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <UserProfileProvider>{children}</UserProfileProvider>
+      </AuthProvider>
+    </ThemeProvider>
+  );
 }

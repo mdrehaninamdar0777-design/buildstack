@@ -220,7 +220,7 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
 
               {/* Code Snippet */}
               {selectedQuestion.codeSnippet && (
-                <div className="mt-4 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-950 p-4 text-xs font-mono text-emerald-400">
+                <div className="mt-4 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-950 p-4 text-xs font-mono text-emerald-400 dark:border-neutral-800 dark:bg-neutral-950 dark:text-emerald-400">
                   <pre className="overflow-x-auto whitespace-pre">
                     {selectedQuestion.codeSnippet}
                   </pre>

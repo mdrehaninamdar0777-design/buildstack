@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { Settings, Globe, Palette } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
 
 export default function AccountPreferencesCard() {
-  const [theme, setTheme] = useState("System");
+  const { theme, setTheme, mounted } = useTheme();
   const [language, setLanguage] = useState("English");
+
+  const selectValue = mounted ? theme : "system";
 
   return (
     <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
@@ -42,13 +45,14 @@ export default function AccountPreferencesCard() {
           </div>
 
           <select
-            value={theme}
+            value={selectValue}
             onChange={(e) => setTheme(e.target.value)}
-            className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-400"
+            aria-label="Theme preference"
+            className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-400"
           >
-            <option>System</option>
-            <option>Light</option>
-            <option>Dark</option>
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
           </select>
         </div>
 

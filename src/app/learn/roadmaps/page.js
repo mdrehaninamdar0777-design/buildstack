@@ -83,7 +83,7 @@ export default function RoadmapsPage() {
       }
 
       if (sort === "duration") {
-        return a.duration.localeCompare(b.duration);
+        return (parseInt(a.duration, 10) || 0) - (parseInt(b.duration, 10) || 0);
       }
 
       return b.popularity - a.popularity;

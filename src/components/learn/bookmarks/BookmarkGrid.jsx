@@ -1,15 +1,15 @@
 import Link from "next/link";
 import BookmarkCard from "./BookmarkCard";
 
-function SectionHeader({ title, onViewAll }) {
+function SectionHeader({ title, href }) {
   return (
     <div className="mb-4 flex items-center justify-between">
       <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
       <Link
-        href="#"
+        href={href}
         className="text-sm font-medium text-neutral-500 hover:text-neutral-900 transition"
       >
-        View all
+        Explore more
       </Link>
     </div>
   );
@@ -37,7 +37,7 @@ export default function BookmarkGrid({ bookmarks, onRemove }) {
     <div className="space-y-10">
       {skills.length > 0 && (
         <section>
-          <SectionHeader title="Skills" />
+          <SectionHeader title="Skills" href="/learn/skills" />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {skills.map((bookmark) => (
               <BookmarkCard key={bookmark.id} bookmark={bookmark} onRemove={onRemove} />
@@ -48,7 +48,7 @@ export default function BookmarkGrid({ bookmarks, onRemove }) {
 
       {roadmaps.length > 0 && (
         <section>
-          <SectionHeader title="Roadmaps" />
+          <SectionHeader title="Roadmaps" href="/learn/roadmaps" />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {roadmaps.map((bookmark) => (
               <BookmarkCard key={bookmark.id} bookmark={bookmark} onRemove={onRemove} />
@@ -59,7 +59,7 @@ export default function BookmarkGrid({ bookmarks, onRemove }) {
 
       {resources.length > 0 && (
         <section>
-          <SectionHeader title="Resources" />
+          <SectionHeader title="Resources" href="/learn" />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {resources.map((bookmark) => (
               <BookmarkCard key={bookmark.id} bookmark={bookmark} onRemove={onRemove} />

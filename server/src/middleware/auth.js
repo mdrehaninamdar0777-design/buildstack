@@ -52,6 +52,7 @@ export async function verifyToken(req, res, next) {
       name: decodedToken.name || null,
       picture: decodedToken.picture || null,
       emailVerified: decodedToken.email_verified || false,
+      authTime: decodedToken.auth_time || null,
     };
 
     return next();

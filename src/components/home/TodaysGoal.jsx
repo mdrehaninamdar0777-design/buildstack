@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { homeData } from "./home.data";
 
 export default function TodaysGoal() {
@@ -35,12 +36,12 @@ export default function TodaysGoal() {
             </span>
           </div>
 
-          <button
-            type="button"
-            className="rounded-xl bg-black px-7 py-3 text-sm font-semibold text-white hover:bg-neutral-800"
+          <Link
+            href="/learn/skills/react"
+            className="inline-flex items-center justify-center rounded-xl bg-black px-7 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800"
           >
             Start Goal
-          </button>
+          </Link>
         </div>
       </div>
     </section>

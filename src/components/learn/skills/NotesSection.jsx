@@ -52,8 +52,10 @@ export default function NotesSection({ notes }) {
 
             <button
               type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 hover:bg-neutral-50"
-              aria-label={`Download ${note.title}`}
+              disabled
+              title="PDF downloads are not available in V1 — use Personal Study Notes below"
+              className="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-neutral-200 opacity-50"
+              aria-label={`Download ${note.title} (unavailable)`}
             >
               <Download className="h-4 w-4" />
             </button>

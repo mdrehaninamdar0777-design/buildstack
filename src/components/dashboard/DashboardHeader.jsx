@@ -44,23 +44,23 @@ export default function DashboardHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
-        <Button
-          variant="secondary"
-          size={isPreview ? "sm" : "md"}
+        <div
           className={cn(
-            "gap-2 whitespace-nowrap font-medium",
-            isPreview && "h-8.5 px-2.5 sm:px-3 text-xs"
+            "inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white font-medium text-neutral-900 whitespace-nowrap",
+            isPreview ? "h-8.5 px-2.5 sm:px-3 text-xs" : "h-11 px-4 text-sm"
           )}
         >
           <Calendar className={cn(isPreview ? "h-3.5 w-3.5" : "h-4 w-4", "shrink-0 text-neutral-500")} />
           <span className="whitespace-nowrap">{dateRange}</span>
-        </Button>
+        </div>
 
         <Button
           size={isPreview ? "sm" : "md"}
+          disabled={!isPreview}
+          title={!isPreview ? "Report export is not available in V1" : undefined}
           className={cn(
             "gap-2 whitespace-nowrap font-medium",
-            isPreview && "h-8.5 px-2.5 sm:px-3 text-xs"
+            isPreview && "h-8.5 px-2.5 sm:px-3 text-xs pointer-events-none"
           )}
         >
           <Download className={cn(isPreview ? "h-3.5 w-3.5" : "h-4 w-4", "shrink-0")} />

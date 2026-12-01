@@ -1,4 +1,9 @@
 import User from "../models/User.js";
+import Note from "../models/Note.js";
+import Notification from "../models/Notification.js";
+import QuizAttempt from "../models/QuizAttempt.js";
+import PracticeAttempt from "../models/PracticeAttempt.js";
+import admin from "../config/firebaseAdmin.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -254,6 +259,64 @@ export async function updateMe(req, res, next) {
     }
 
     return res.status(200).json({ success: true, user });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * DELETE /api/users/me
+ * Permanently deletes the authenticated user's MongoDB data and Firebase Auth account.
+ * Requires a recently issued authentication (`auth_time` within the last 5 minutes).
+ */
+export async function deleteMe(req, res, next) {
+  try {
+    const { uid, authTime } = req.user || {};
+    if (!uid) {
+      return res.status(401).json({ success: false, message: "Unauthorized." });
+    }
+
+    const MAX_REAUTH_AGE_SECONDS = 300;
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    if (!authTime || nowSeconds - authTime > MAX_REAUTH_AGE_SECONDS) {
+      return res.status(403).json({
+        success: false,
+        code: "RECENT_AUTH_REQUIRED",
+        message:
+          "Recent authentication is required before deleting your account. Please re-authenticate and try again.",
+      });
+    }
+
+    // Delete all user-owned MongoDB documents strictly scoped by firebaseUid
+    await Promise.all([
+      Note.deleteMany({ firebaseUid: uid }),
+      Notification.deleteMany({ firebaseUid: uid }),
+      QuizAttempt.deleteMany({ firebaseUid: uid }),
+      PracticeAttempt.deleteMany({ firebaseUid: uid }),
+      User.deleteOne({ firebaseUid: uid }),
+    ]);
+
+    // Best-effort Firebase Auth deletion via Admin SDK; client also invokes
+    // deleteUser(auth.currentUser) after re-authentication as fallback.
+    let firebaseDeleted = false;
+    if (admin.apps.length > 0) {
+      try {
+        await admin.auth().deleteUser(uid);
+        firebaseDeleted = true;
+      } catch (fbErr) {
+        if (fbErr.code === "auth/user-not-found") {
+          firebaseDeleted = true;
+        } else {
+          console.warn("[deleteMe] Admin deleteUser skipped:", fbErr.message);
+        }
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      firebaseDeleted,
+      message: "Your account data has been permanently deleted.",
+    });
   } catch (err) {
     return next(err);
   }

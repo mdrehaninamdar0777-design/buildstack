@@ -9,11 +9,11 @@ const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const defaultRowLabels = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"];
 
 const intensity = [
-  "bg-neutral-100",
-  "bg-emerald-100",
-  "bg-emerald-300",
-  "bg-emerald-500",
-  "bg-emerald-700",
+  "bg-neutral-100 dark:bg-neutral-800",
+  "bg-emerald-100 dark:bg-emerald-950",
+  "bg-emerald-300 dark:bg-emerald-800",
+  "bg-emerald-500 dark:bg-emerald-600",
+  "bg-emerald-700 dark:bg-emerald-400",
 ];
 
 export default function LearningCalendarCard({
@@ -99,9 +99,8 @@ export default function LearningCalendarCard({
                 {week.map((value, dayIndex) => (
                   <div key={dayIndex} className="flex justify-center">
                     <div
-                      className={`h-5 w-5 rounded-md transition-colors hover:ring-2 hover:ring-emerald-400 ${
-                        intensity[value] || intensity[0]
-                      }`}
+                      className={`h-5 w-5 rounded-md transition-colors hover:ring-2 hover:ring-emerald-400 ${intensity[value] || intensity[0]
+                        }`}
                     />
                   </div>
                 ))}

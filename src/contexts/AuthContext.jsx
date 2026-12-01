@@ -15,6 +15,10 @@ import {
   signOut as firebaseSignOut,
   sendPasswordResetEmail,
   updateProfile,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  deleteUser as firebaseDeleteUser,
 } from "firebase/auth";
 import { auth, googleProvider, githubProvider } from "@/lib/firebase";
 
@@ -195,6 +199,33 @@ export function AuthProvider({ children }) {
     []
   );
 
+  const reauthenticateWithPassword = useCallback(async (password) => {
+    if (!auth.currentUser || !auth.currentUser.email) {
+      throw new Error("No authenticated email account found.");
+    }
+    const credential = EmailAuthProvider.credential(auth.currentUser.email, password);
+    return await reauthenticateWithCredential(auth.currentUser, credential);
+  }, []);
+
+  const reauthenticateWithProvider = useCallback(async (providerId) => {
+    if (!auth.currentUser) {
+      throw new Error("No authenticated user found.");
+    }
+    const provider = providerId === "github.com" ? githubProvider : googleProvider;
+    return await reauthenticateWithPopup(auth.currentUser, provider);
+  }, []);
+
+  const deleteFirebaseAccount = useCallback(async () => {
+    if (!auth.currentUser) return;
+    try {
+      await firebaseDeleteUser(auth.currentUser);
+    } catch (err) {
+      if (err.code !== "auth/user-not-found") {
+        throw err;
+      }
+    }
+  }, []);
+
   // ── Context value ──────────────────────────────────────────────────────────
 
   const value = {
@@ -208,6 +239,9 @@ export function AuthProvider({ children }) {
     logout,
     resetPassword,
     getIdToken,
+    reauthenticateWithPassword,
+    reauthenticateWithProvider,
+    deleteFirebaseAccount,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

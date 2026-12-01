@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { verifyToken } from "../middleware/auth.js";
-import { syncUser, getMe, updateMe, getDashboardStats } from "../controllers/userController.js";
+import { syncUser, getMe, updateMe, deleteMe, getDashboardStats } from "../controllers/userController.js";
 import {
   getBookmarks,
   addBookmark,
@@ -36,6 +36,13 @@ router.get("/me/dashboard", verifyToken, getDashboardStats);
  * @access  Protected
  */
 router.put("/me", verifyToken, updateMe);
+
+/**
+ * @route   DELETE /api/users/me
+ * @desc    Permanently delete the authenticated user's Firebase & MongoDB account data
+ * @access  Protected (requires recent authentication)
+ */
+router.delete("/me", verifyToken, deleteMe);
 
 /**
  * @route   GET /api/users/bookmarks

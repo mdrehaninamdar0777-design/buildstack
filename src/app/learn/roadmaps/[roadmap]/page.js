@@ -395,7 +395,7 @@ export default function RoadmapDetailPage({ params }) {
         <div className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
           {/* Left info */}
           <div className="flex min-w-0 items-start gap-6">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-black text-white shadow-xs p-5">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-black text-white shadow-xs p-5 dark:border dark:border-neutral-800 dark:bg-neutral-950 dark:text-white">
               <TechIcon name={roadmap.technologies?.[0] || "Code2"} className="h-full w-full" />
             </div>
 
@@ -411,7 +411,7 @@ export default function RoadmapDetailPage({ params }) {
 
                 {enrolled && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-600" />
                     Enrolled
                   </span>
                 )}
@@ -468,11 +468,10 @@ export default function RoadmapDetailPage({ params }) {
               type="button"
               onClick={handleEnrollToggle}
               disabled={loadingAction || initialLoading}
-              className={`mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-semibold transition ${
-                enrolled
+              className={`mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-semibold transition ${enrolled
                   ? "border border-neutral-300 bg-neutral-100 text-neutral-800 hover:bg-neutral-200"
                   : "bg-black text-white hover:bg-neutral-800"
-              }`}
+                }`}
             >
               {loadingAction ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -493,11 +492,10 @@ export default function RoadmapDetailPage({ params }) {
               <button
                 type="button"
                 onClick={handleToggleBookmark}
-                className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition ${
-                  isBookmarked
+                className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition ${isBookmarked
                     ? "border-black bg-neutral-900 text-white"
                     : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50"
-                }`}
+                  }`}
               >
                 <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? "fill-white" : ""}`} />
                 {isBookmarked ? "Bookmarked" : "Bookmark Roadmap"}
@@ -569,11 +567,10 @@ export default function RoadmapDetailPage({ params }) {
                   >
                     <div className="flex items-center gap-3.5">
                       <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                          isSectionComplete
+                        className={`flex h-8 w-8 items-center justify-center rounded-full ${isSectionComplete
                             ? "bg-emerald-500/10 text-emerald-600"
                             : "bg-neutral-50 text-neutral-500"
-                        }`}
+                          }`}
                       >
                         <SectionIcon className={`h-4 w-4 ${section.iconColor}`} />
                       </span>
@@ -584,11 +581,10 @@ export default function RoadmapDetailPage({ params }) {
                         </h2>
 
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                            isSectionComplete
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${isSectionComplete
                               ? "bg-emerald-100 text-emerald-800"
                               : "bg-neutral-100 text-neutral-600"
-                          }`}
+                            }`}
                         >
                           {sectionCompletedCount} / {section.skills.length} Completed
                         </span>
@@ -596,9 +592,8 @@ export default function RoadmapDetailPage({ params }) {
                     </div>
 
                     <ChevronDown
-                      className={`h-4 w-4 text-neutral-400 transition-transform duration-200 ${
-                        isExpanded ? "rotate-180" : ""
-                      }`}
+                      className={`h-4 w-4 text-neutral-400 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
+                        }`}
                     />
                   </div>
 
@@ -617,11 +612,10 @@ export default function RoadmapDetailPage({ params }) {
                                 <button
                                   type="button"
                                   onClick={() => handleToggleLesson(skill.id, skill.name)}
-                                  className={`flex h-6 w-6 items-center justify-center rounded-lg border transition ${
-                                    isDone
+                                  className={`flex h-6 w-6 items-center justify-center rounded-lg border transition ${isDone
                                       ? "border-black bg-black text-white"
                                       : "border-neutral-300 bg-white text-transparent hover:border-black"
-                                  }`}
+                                    }`}
                                   aria-label={`Toggle lesson ${skill.name}`}
                                 >
                                   <Check className="h-3.5 w-3.5 stroke-[3]" />
@@ -630,9 +624,8 @@ export default function RoadmapDetailPage({ params }) {
                                 <SkillIcon tech={skill.tech} />
 
                                 <span
-                                  className={`text-sm font-medium ${
-                                    isDone ? "text-neutral-400 line-through" : "text-neutral-900"
-                                  }`}
+                                  className={`text-sm font-medium ${isDone ? "text-neutral-400 line-through" : "text-neutral-900"
+                                    }`}
                                 >
                                   {skill.name}
                                 </span>

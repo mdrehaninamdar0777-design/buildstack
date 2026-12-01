@@ -361,11 +361,11 @@ export default function RegisterForm() {
 
             <label htmlFor="terms" className="leading-5 text-neutral-600">
               I agree to the{" "}
-              <Link href="/terms" className="font-semibold text-neutral-900 underline">
+              <Link href="/support#terms" className="font-semibold text-neutral-900 underline">
                 Terms of Service
               </Link>{" "}
               and{" "}
-              <Link href="/privacy" className="font-semibold text-neutral-900 underline">
+              <Link href="/support#privacy" className="font-semibold text-neutral-900 underline">
                 Privacy Policy
               </Link>
               .

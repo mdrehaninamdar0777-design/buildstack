@@ -36,7 +36,7 @@ export default function SecurityCard() {
           </div>
         </div>
 
-        <Button variant="secondary">
+        <Button href="/change-password" variant="secondary">
           Change Password
         </Button>
       </div>

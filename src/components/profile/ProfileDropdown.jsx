@@ -10,10 +10,17 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { useUserProfile } from "@/hooks/useUserProfile";
 
 export default function ProfileDropdown({ onClose }) {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const {
+    displayName: profileDisplayName,
+    photoURL,
+    initials,
+    email,
+  } = useUserProfile();
   const [avatarError, setAvatarError] = useState(false);
 
   const handleLogout = async () => {
@@ -27,10 +34,11 @@ export default function ProfileDropdown({ onClose }) {
     }
   };
 
-  const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
-  const userInitial = (displayName?.[0] || "U").toUpperCase();
-  const userEmail = user?.email || "";
-  const avatarSrc = !avatarError && user?.photoURL;
+  const displayName =
+    profileDisplayName || user?.displayName || user?.email?.split("@")[0] || "User";
+  const userInitial = initials || (displayName?.[0] || "U").toUpperCase();
+  const userEmail = email || user?.email || "";
+  const avatarSrc = !avatarError && (photoURL || user?.photoURL);
 
   return (
     <div className="absolute right-0 top-14 z-50 w-72 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-lg">

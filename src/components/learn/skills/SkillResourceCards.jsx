@@ -5,29 +5,33 @@ import {
   Video,
 } from "lucide-react";
 
-export default function SkillResourceCards({ skill }) {
+export default function SkillResourceCards({ skill, onSelectTab }) {
   const name = skill.name || "React";
 
   const cards = [
     {
+      tabId: "videos",
       icon: Video,
       title: "Video Lectures",
       description: `Watch step-by-step video lectures to learn ${name} visually and practically.`,
       action: "Browse Videos",
     },
     {
+      tabId: "documentation",
       icon: Link2,
       title: "Documentation",
       description: `Access official ${name} documentation and trusted resources.`,
       action: "View Documentation",
     },
     {
+      tabId: "quiz",
       icon: Brain,
       title: "Quiz",
       description: "Test your understanding with quizzes and track your progress.",
       action: "Start Quiz",
     },
     {
+      tabId: "practice",
       icon: Code2,
       title: "Practice",
       description: "Solve practice questions and coding challenges to strengthen your skills.",
@@ -59,6 +63,7 @@ export default function SkillResourceCards({ skill }) {
 
             <button
               type="button"
+              onClick={() => onSelectTab?.(card.tabId)}
               className="mt-5 w-fit rounded-xl border border-neutral-200 px-3.5 py-2 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-50 hover:border-neutral-300"
             >
               {card.action} →

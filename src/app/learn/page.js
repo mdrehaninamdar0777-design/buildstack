@@ -1,41 +1,24 @@
 
 
+import Link from "next/link";
 import {
- 
- 
   LearnHeader,
-  DomainGrid,
-  DomainFilters,
+  DomainExplorer,
 } from "@/components/learn";
-
-import { domains } from "@/data/learn/domains.data";
 
 export default function LearnPage() {
   return (
     <main className="min-h-screen bg-white">
-
-      
-
       <div className="flex">
-
-       
-
         {/* Main Content */}
         <section className="min-w-0 flex-1">
-
           <div className="mx-auto max-w-[1400px] px-6 py-10 lg:px-10">
-
             {/* Header */}
             <LearnHeader />
 
-            {/* Filters */}
+            {/* Filters + Domain Grid / List */}
             <div className="mt-8">
-              <DomainFilters />
-            </div>
-
-            {/* Domain Grid */}
-            <div className="mt-8">
-              <DomainGrid domains={domains} />
+              <DomainExplorer />
             </div>
 
             {/* Find My Path */}
@@ -63,13 +46,13 @@ export default function LearnPage() {
 
                 </div>
 
-                <button
-                  type="button"
+                <Link
+                  href="/learn/roadmaps"
                   className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800"
                 >
                   Find My Path
                   <span>→</span>
-                </button>
+                </Link>
 
               </div>
             </div>

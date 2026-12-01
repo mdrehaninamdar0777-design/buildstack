@@ -1,5 +1,4 @@
-import { ChevronDown } from "lucide-react";
-import { Button, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 import WeeklyActivityChart from "./WeeklyActivityChart";
@@ -48,17 +47,14 @@ export default function WeeklyActivityCard({
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          size="sm"
+        <div
           className={cn(
-            "shrink-0 font-medium",
+            "inline-flex shrink-0 items-center rounded-xl border border-neutral-300 bg-white font-medium text-neutral-900",
             isPreview ? "h-8 px-2.5 text-xs" : "h-9 px-3.5 text-xs sm:text-sm"
           )}
         >
           <span>{metric}</span>
-          <ChevronDown className="ml-1.5 h-3.5 w-3.5 text-neutral-500" />
-        </Button>
+        </div>
       </header>
 
       <WeeklyActivityChart

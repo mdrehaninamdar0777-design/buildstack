@@ -11,8 +11,7 @@ const FILTER_TABS = [
 
 const SORT_OPTIONS = [
   { value: "recently_saved", label: "Recently Saved" },
-  { value: "recently_viewed", label: "Recently Viewed" },
-  { value: "name", label: "Name" },
+  { value: "name", label: "Name (A–Z)" },
   { value: "progress", label: "Progress" },
 ];
 
@@ -25,7 +24,7 @@ export default function BookmarkFilters({
   return (
     <div className="flex flex-wrap items-center gap-3">
       {/* Tab Filters */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {FILTER_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = filter === tab.value;

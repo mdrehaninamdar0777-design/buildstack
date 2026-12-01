@@ -11,7 +11,6 @@ import {
   Search,
   ChevronDown,
   Flame,
-  Sun,
   Menu,
   X,
   Home,
@@ -20,7 +19,7 @@ import {
   FileText,
   Bookmark,
 } from "lucide-react";
-import { BuildStackLogo } from "@/components/shared";
+import { BuildStackLogo, ThemeToggle } from "@/components/shared";
 import {
   AccountDrawer,
   EditProfileModal,
@@ -98,9 +97,8 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
                 setMobileNavOpen((prev) => !prev);
               }
             }}
-            className={`mr-2 sm:mr-3 rounded-xl p-2 text-neutral-600 hover:bg-neutral-100 ${
-              onToggleMobileSidebar ? "lg:hidden" : "md:hidden"
-            }`}
+            className={`mr-2 sm:mr-3 rounded-xl p-2 text-neutral-600 hover:bg-neutral-100 ${onToggleMobileSidebar ? "lg:hidden" : "md:hidden"
+              }`}
             aria-label="Toggle navigation"
             aria-expanded={!onToggleMobileSidebar ? mobileNavOpen : undefined}
           >
@@ -120,33 +118,30 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
           <nav className="ml-8 hidden items-center gap-2 md:flex lg:ml-10">
             <Link
               href="/home"
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                isActive("/home")
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${isActive("/home")
                   ? "bg-neutral-900 text-white"
                   : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
-              }`}
+                }`}
             >
               Home
             </Link>
 
             <Link
               href="/learn"
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                isActive("/learn")
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${isActive("/learn")
                   ? "bg-neutral-900 text-white"
                   : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
-              }`}
+                }`}
             >
               Learn
             </Link>
 
             <Link
               href="/dashboard"
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                isActive("/dashboard")
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${isActive("/dashboard")
                   ? "bg-neutral-900 text-white"
                   : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
-              }`}
+                }`}
             >
               Dashboard
             </Link>
@@ -182,13 +177,7 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
             <NotificationBell />
 
             {/* Theme / Light-Dark Toggle Button */}
-            <button
-              type="button"
-              className="hidden rounded-xl border border-neutral-200 p-2 text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900 sm:flex"
-              aria-label="Toggle theme"
-            >
-              <Sun className="h-4 w-4" />
-            </button>
+            <ThemeToggle />
 
             {/* User Avatar Menu Trigger */}
             {user ? (
@@ -218,9 +207,8 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
                     {displayName}
                   </span>
                   <ChevronDown
-                    className={`hidden h-4 w-4 text-neutral-400 transition-transform lg:block ${
-                      profileDropdownOpen ? "rotate-180" : ""
-                    }`}
+                    className={`hidden h-4 w-4 text-neutral-400 transition-transform lg:block ${profileDropdownOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
@@ -267,6 +255,15 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
                         <Settings className="h-4 w-4 text-neutral-400" />
                         Edit Profile
                       </button>
+
+                      <Link
+                        href="/settings"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 hover:text-neutral-900"
+                      >
+                        <Settings className="h-4 w-4 text-neutral-400" />
+                        Settings
+                      </Link>
 
                       <button
                         type="button"
@@ -330,6 +327,7 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
                 { label: "Notes", href: "/notes", icon: FileText },
                 { label: "Bookmarks", href: "/learn/bookmarks", icon: Bookmark },
                 { label: "Profile", href: "/profile", icon: User },
+                { label: "Settings", href: "/settings", icon: Settings },
               ].map(({ label, href, icon: Icon }) => {
                 const active = isActive(href);
                 return (
@@ -337,11 +335,10 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
                     key={href}
                     href={href}
                     onClick={() => setMobileNavOpen(false)}
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
-                      active
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${active
                         ? "bg-neutral-900 text-white"
                         : "text-neutral-700 hover:bg-neutral-100"
-                    }`}
+                      }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
                     <span>{label}</span>

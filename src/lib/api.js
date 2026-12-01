@@ -197,6 +197,14 @@ export async function updateUserProfile(payload = {}, token = null) {
   });
 }
 
+export async function deleteCurrentUserAccount(token = null) {
+  return await apiFetch("/api/users/me", {
+    method: "DELETE",
+    token,
+    requiresAuth: true,
+  });
+}
+
 /**
  * Retrieve the current authenticated user's dashboard statistics and progress.
  * Calls GET /api/users/me/dashboard.
@@ -403,6 +411,7 @@ const api = {
   syncUserWithBackend,
   getCurrentUserProfile,
   updateUserProfile,
+  deleteCurrentUserAccount,
   getDashboardStats,
   getMyRoadmaps,
   enrollRoadmap,

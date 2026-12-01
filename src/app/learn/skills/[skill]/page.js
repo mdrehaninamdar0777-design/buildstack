@@ -26,6 +26,14 @@ export default function SkillDetailPage({ params }) {
 
   const [activeTab, setActiveTab] = useState("notes");
 
+  const handleSelectResourceTab = (tabId) => {
+    setActiveTab(tabId);
+    const section = document.getElementById("skill-resources");
+    if (section) {
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   if (!skill) {
     return (
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
@@ -55,7 +63,10 @@ export default function SkillDetailPage({ params }) {
       </div>
 
       {/* Header */}
-      <SkillDetailHeader skill={skill} />
+      <SkillDetailHeader
+        skill={skill}
+        onResumeLearning={() => handleSelectResourceTab("notes")}
+      />
 
       {/* Overview */}
       {skill.overview && (
@@ -65,7 +76,10 @@ export default function SkillDetailPage({ params }) {
       )}
 
       {/* Resources */}
-      <section className="mt-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+      <section
+        id="skill-resources"
+        className="mt-4 scroll-mt-24 overflow-hidden rounded-2xl border border-neutral-200 bg-white"
+      >
         <SkillResourceTabs
           activeTab={activeTab}
           onChange={setActiveTab}
@@ -94,7 +108,7 @@ export default function SkillDetailPage({ params }) {
 
       {/* Resource cards */}
       <div className="mt-4">
-        <SkillResourceCards skill={skill} />
+        <SkillResourceCards skill={skill} onSelectTab={handleSelectResourceTab} />
       </div>
 
       {/* Coming soon */}
