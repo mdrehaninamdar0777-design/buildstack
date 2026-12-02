@@ -128,24 +128,24 @@ export default function PlatformPreview() {
           {activeTab === "learn" && (
             <div className="space-y-6">
               <div className="border-b border-neutral-100 pb-5">
-                <h3 className="text-xl font-bold text-neutral-900">Explore 12 Specialized Domains</h3>
-                <p className="text-xs text-neutral-500">Curated curriculums with industry-aligned technologies</p>
+                <h3 className="text-xl font-bold text-neutral-900">Explore 4 Specialized Domains</h3>
+                <p className="text-xs text-neutral-500">Curated curriculums with 27 industry-aligned skills</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
                 <div className="rounded-xl border border-neutral-200 p-4">
                   <span className="inline-block rounded-lg bg-blue-50 px-2 py-1 text-xs font-bold text-blue-600">Web Development</span>
-                  <p className="mt-2 text-sm font-semibold text-neutral-900">42 Technologies</p>
-                  <p className="text-xs text-neutral-500">HTML, CSS, React, Next.js, Node.js</p>
+                  <p className="mt-2 text-sm font-semibold text-neutral-900">12 Technologies</p>
+                  <p className="text-xs text-neutral-500">HTML, CSS, React.js, Next.js, Node.js</p>
                 </div>
                 <div className="rounded-xl border border-neutral-200 p-4">
                   <span className="inline-block rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-600">Software Development</span>
-                  <p className="mt-2 text-sm font-semibold text-neutral-900">38 Technologies</p>
-                  <p className="text-xs text-neutral-500">Python, Java, Go, C++, Architecture</p>
+                  <p className="mt-2 text-sm font-semibold text-neutral-900">8 Technologies</p>
+                  <p className="text-xs text-neutral-500">C, C++, Java, Python, DSA, OOP</p>
                 </div>
                 <div className="rounded-xl border border-neutral-200 p-4">
                   <span className="inline-block rounded-lg bg-purple-50 px-2 py-1 text-xs font-bold text-purple-600">Artificial Intelligence</span>
-                  <p className="mt-2 text-sm font-semibold text-neutral-900">28 Technologies</p>
-                  <p className="text-xs text-neutral-500">PyTorch, LLMs, Neural Networks</p>
+                  <p className="mt-2 text-sm font-semibold text-neutral-900">6 Technologies</p>
+                  <p className="text-xs text-neutral-500">Machine Learning, Deep Learning, TensorFlow</p>
                 </div>
               </div>
             </div>

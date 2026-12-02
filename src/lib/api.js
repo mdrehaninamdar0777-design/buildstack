@@ -25,8 +25,11 @@ export const API_BASE_URL =
  * @returns {Promise<string|null>}
  */
 export async function getAuthToken(forceRefresh = false) {
-  if (!auth.currentUser) return null;
   try {
+    if (typeof auth.authStateReady === "function") {
+      await auth.authStateReady();
+    }
+    if (!auth.currentUser) return null;
     return await auth.currentUser.getIdToken(forceRefresh);
   } catch (err) {
     console.error("[API] Failed to retrieve Firebase ID token:", err);
@@ -71,10 +74,11 @@ export async function apiFetch(endpoint, options = {}) {
 
   if (token) {
     requestHeaders["Authorization"] = `Bearer ${token}`;
-  } else if (requiresAuth && explicitToken === undefined && !auth.currentUser) {
-    // If auth is explicitly required and user is definitely not signed in
-    // we still attempt the call if callers didn't strictly forbid it,
-    // or the server will return 401.
+  } else if (requiresAuth) {
+    const authErr = new Error("Authentication required. Please sign in to continue.");
+    authErr.status = 401;
+    authErr.isAuthError = true;
+    throw authErr;
   }
 
   // Handle JSON serialization for plain object bodies
@@ -91,25 +95,45 @@ export async function apiFetch(endpoint, options = {}) {
     requestBody = JSON.stringify(body);
   }
 
-  let response;
-  try {
-    response = await fetch(url, {
-      ...fetchOptions,
-      headers: requestHeaders,
-      body: requestBody,
-    });
-  } catch (networkErr) {
-    const errorMessage = networkErr?.message || String(networkErr) || "Unknown network error";
-    console.error(
-      `[API] Network request failed — ${fetchOptions.method || "GET"} ${url} — ${errorMessage}`
-    );
+  const executeFetch = async (headersToSend) => {
+    try {
+      return await fetch(url, {
+        ...fetchOptions,
+        headers: headersToSend,
+        body: requestBody,
+      });
+    } catch (networkErr) {
+      const errorMessage = networkErr?.message || String(networkErr) || "Unknown network error";
+      console.error(
+        `[API] Network request failed — ${fetchOptions.method || "GET"} ${url} — ${errorMessage}`
+      );
 
-    const err = new Error(
-      `Unable to connect to backend server at ${API_BASE_URL}. Please ensure the server is running.`
-    );
-    err.original = networkErr;
-    err.isNetworkError = true;
-    throw err;
+      const err = new Error(
+        `Unable to connect to backend server at ${API_BASE_URL}. Please ensure the server is running.`
+      );
+      err.original = networkErr;
+      err.isNetworkError = true;
+      throw err;
+    }
+  };
+
+  let response = await executeFetch(requestHeaders);
+
+  // Controlled single retry on 401 using a force-refreshed Firebase ID token
+  if (
+    response.status === 401 &&
+    requiresAuth &&
+    !explicitToken &&
+    auth.currentUser
+  ) {
+    const refreshedToken = await getAuthToken(true);
+    if (refreshedToken) {
+      const retryHeaders = {
+        ...requestHeaders,
+        Authorization: `Bearer ${refreshedToken}`,
+      };
+      response = await executeFetch(retryHeaders);
+    }
   }
 
   const contentType = response.headers.get("content-type");
@@ -315,6 +339,12 @@ export async function deleteNote(noteId, token = null) {
 
 // ── Quizzes ───────────────────────────────────────────────────────────────────
 
+export async function getQuizCounts(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  const endpoint = query ? `/api/quizzes/counts?${query}` : "/api/quizzes/counts";
+  return await apiFetch(endpoint, { method: "GET", requiresAuth: false });
+}
+
 export async function getQuizzes(params = {}, token = null) {
   const query = new URLSearchParams(params).toString();
   const endpoint = query ? `/api/quizzes?${query}` : "/api/quizzes";
@@ -343,6 +373,12 @@ export async function getQuizAttempts(quizId, token = null) {
 }
 
 // ── Practice ──────────────────────────────────────────────────────────────────
+
+export async function getPracticeCounts(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  const endpoint = query ? `/api/practice/counts?${query}` : "/api/practice/counts";
+  return await apiFetch(endpoint, { method: "GET", requiresAuth: false });
+}
 
 export async function getPracticeQuestions(params = {}, token = null) {
   const query = new URLSearchParams(params).toString();
@@ -425,10 +461,12 @@ const api = {
   createNote,
   updateNote,
   deleteNote,
+  getQuizCounts,
   getQuizzes,
   getQuizById,
   submitQuiz,
   getQuizAttempts,
+  getPracticeCounts,
   getPracticeQuestions,
   getPracticeQuestionById,
   submitPracticeAnswer,

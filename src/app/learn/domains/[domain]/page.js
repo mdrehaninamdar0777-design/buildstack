@@ -1,6 +1,8 @@
 "use client";
 
 import { use, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 import {
   DomainHeader,
@@ -9,35 +11,42 @@ import {
 } from "@/components/learn/domains";
 
 import {
-  domains,
-  domainTechnologies,
+  getDomainBySlug,
+  getDomainTechnologies,
 } from "@/data/learn/domains.data";
+
+const SECTION_TITLES = {
+  Frontend: "Frontend Development",
+  Backend: "Backend Development",
+  Database: "Database & Storage",
+  Tools: "Tools & Workflow",
+  Languages: "Programming Languages",
+  "Core CS": "Core Computer Science",
+  Foundations: "Core Foundations",
+  "AI & ML": "AI & Machine Learning",
+  Frameworks: "Frameworks & Libraries",
+  Libraries: "Data Science Libraries",
+  Visualization: "Data Visualization",
+  "Data & Analytics": "Data & Querying",
+};
 
 export default function DomainDetailPage({ params }) {
   const { domain: slug } = use(params);
 
-  const domain = domains.find(
-    (item) => item.slug === slug
+  const domain = getDomainBySlug(slug);
+  const technologies = useMemo(
+    () => (domain ? getDomainTechnologies(domain.slug) : []),
+    [domain]
   );
 
-  const technologies = useMemo(() => domainTechnologies[slug] || [], [slug]);
-
-  const [activeFilter, setActiveFilter] = useState(null);
+  const [activeFilter, setActiveFilter] = useState("All");
   const [sort, setSort] = useState("default");
 
   const filteredTechnologies = useMemo(() => {
     let list = technologies;
 
-    if (activeFilter && !activeFilter.startsWith("All")) {
-      if (activeFilter.startsWith("Frontend")) {
-        list = technologies.filter((item) => item.category === "Frontend");
-      } else if (activeFilter.startsWith("Backend")) {
-        list = technologies.filter((item) => item.category === "Backend");
-      } else if (activeFilter.startsWith("Database")) {
-        list = technologies.filter((item) => item.category === "Database");
-      } else if (activeFilter.startsWith("Tools")) {
-        list = technologies.filter((item) => item.category === "Tools");
-      }
+    if (activeFilter && activeFilter !== "All") {
+      list = technologies.filter((item) => item.category === activeFilter);
     }
 
     if (sort === "name") {
@@ -56,39 +65,44 @@ export default function DomainDetailPage({ params }) {
     return list;
   }, [activeFilter, sort, technologies]);
 
+  const groupedSections = useMemo(() => {
+    const groups = new Map();
+    for (const item of filteredTechnologies) {
+      const key = item.category || "Technologies";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    }
+    return Array.from(groups.entries()).map(([key, items]) => ({
+      key,
+      title: SECTION_TITLES[key] || key,
+      items,
+    }));
+  }, [filteredTechnologies]);
+
   if (!domain) {
     return (
-      <div className="px-6 py-16 lg:px-10">
+      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
         <h1 className="text-3xl font-bold text-neutral-900">
           Domain Not Found
         </h1>
 
         <p className="mt-2 text-neutral-500">
-          The requested learning domain could not be found.
+          The requested learning domain is not currently available.
         </p>
+
+        <Link
+          href="/learn/domains"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-black px-5 py-3 text-sm font-semibold text-white"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Domains
+        </Link>
       </div>
     );
   }
 
-  const frontend = filteredTechnologies.filter(
-    (item) => item.category === "Frontend"
-  );
-
-  const backend = filteredTechnologies.filter(
-    (item) => item.category === "Backend"
-  );
-
-  const database = filteredTechnologies.filter(
-    (item) => item.category === "Database"
-  );
-
-  const tools = filteredTechnologies.filter(
-    (item) => item.category === "Tools"
-  );
-
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-8 lg:px-10">
-
       <DomainHeader domain={domain} />
 
       <div className="mt-6">
@@ -102,45 +116,16 @@ export default function DomainDetailPage({ params }) {
         />
       </div>
 
-      {frontend.length > 0 && (
-        <div className="mt-4">
+      {groupedSections.map((section) => (
+        <div key={section.key} className="mt-4">
           <TechnologySection
-            title="Frontend Development"
-            count={frontend.length}
-            technologies={frontend}
+            title={section.title}
+            sectionKey={section.key}
+            count={section.items.length}
+            technologies={section.items}
           />
         </div>
-      )}
-
-      {backend.length > 0 && (
-        <div className="mt-4">
-          <TechnologySection
-            title="Backend Development"
-            count={backend.length}
-            technologies={backend}
-          />
-        </div>
-      )}
-
-      {database.length > 0 && (
-        <div className="mt-4">
-          <TechnologySection
-            title="Database & Storage"
-            count={database.length}
-            technologies={database}
-          />
-        </div>
-      )}
-
-      {tools.length > 0 && (
-        <div className="mt-4">
-          <TechnologySection
-            title="Tools & Workflow"
-            count={tools.length}
-            technologies={tools}
-          />
-        </div>
-      )}
+      ))}
 
       {filteredTechnologies.length === 0 && (
         <div className="mt-6 rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">

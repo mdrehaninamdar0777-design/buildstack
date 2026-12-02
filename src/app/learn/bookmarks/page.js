@@ -7,16 +7,20 @@ import {
   BookmarkGrid,
 } from "@/components/learn/bookmarks";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { useAuth } from "@/contexts/AuthContext";
 import { getBookmarks, removeBookmark } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 
 export default function BookmarksPage() {
+  const { user, loading: authLoading } = useAuth();
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("recently_saved");
   const [userBookmarks, setUserBookmarks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedUid, setLoadedUid] = useState(null);
 
   useEffect(() => {
+    if (authLoading || !user) return;
+
     let isMounted = true;
     getBookmarks()
       .then((res) => {
@@ -28,13 +32,16 @@ export default function BookmarksPage() {
         console.error("[BookmarksPage] Error fetching bookmarks:", err);
       })
       .finally(() => {
-        if (isMounted) setLoading(false);
+        if (isMounted) setLoadedUid(user.uid);
       });
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [authLoading, user]);
+
+  const loading = authLoading || (Boolean(user) && loadedUid !== user.uid);
+  const visibleBookmarks = useMemo(() => (user ? userBookmarks : []), [user, userBookmarks]);
 
   const handleRemove = async (bookmarkId) => {
     setUserBookmarks((prev) => prev.filter((b) => b.id !== bookmarkId));
@@ -46,7 +53,7 @@ export default function BookmarksPage() {
   };
 
   const filteredBookmarks = useMemo(() => {
-    let result = [...userBookmarks];
+    let result = [...visibleBookmarks];
 
     if (filter === "skills") {
       result = result.filter((b) => b.type === "skill");
@@ -65,13 +72,13 @@ export default function BookmarksPage() {
     }
 
     return result;
-  }, [userBookmarks, filter, sort]);
+  }, [visibleBookmarks, filter, sort]);
 
   const customStats = useMemo(() => {
-    const savedSkills = userBookmarks.filter((b) => b.type === "skill").length;
-    const savedRoadmaps = userBookmarks.filter((b) => b.type === "roadmap").length;
-    const savedResources = userBookmarks.filter((b) => b.type === "resource").length;
-    const recentlyAdded = userBookmarks.length > 0 ? userBookmarks.slice(0, 5).length : 0;
+    const savedSkills = visibleBookmarks.filter((b) => b.type === "skill").length;
+    const savedRoadmaps = visibleBookmarks.filter((b) => b.type === "roadmap").length;
+    const savedResources = visibleBookmarks.filter((b) => b.type === "resource").length;
+    const recentlyAdded = visibleBookmarks.length > 0 ? visibleBookmarks.slice(0, 5).length : 0;
 
     return {
       savedSkills,
@@ -79,7 +86,7 @@ export default function BookmarksPage() {
       savedResources,
       recentlyAdded,
     };
-  }, [userBookmarks]);
+  }, [visibleBookmarks]);
 
   return (
     <ProtectedRoute>

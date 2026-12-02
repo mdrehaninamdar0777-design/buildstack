@@ -8,12 +8,12 @@ export default function SkillComingSoon() {
 
         <div>
           <h3 className="font-semibold text-neutral-900">
-            More coming soon!
+            Quizzes &amp; Practice Ready
           </h3>
 
           <p className="mt-1 text-sm text-neutral-500">
-            We&apos;re working on something exciting for quizzes and
-            practice. Stay tuned!
+            Test your understanding with multiple-choice quizzes and hands-on
+            practice challenges in the tabs above.
           </p>
         </div>
       </div>

@@ -9,7 +9,7 @@ import {
   RoadmapGrid,
 } from "@/components/learn/roadmaps";
 
-import { roadmaps } from "@/data/learn/roadmaps.data";
+import { getPublishedRoadmaps } from "@/data/learn/roadmaps.data";
 
 export default function RoadmapsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -20,10 +20,12 @@ export default function RoadmapsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
+  const publishedRoadmaps = useMemo(() => getPublishedRoadmaps(), []);
+
   const filteredRoadmaps = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    const filtered = roadmaps.filter((roadmap) => {
+    const filtered = publishedRoadmaps.filter((roadmap) => {
       const matchesSearch =
         !query ||
         roadmap.title.toLowerCase().includes(query) ||
@@ -89,6 +91,7 @@ export default function RoadmapsPage() {
       return b.popularity - a.popularity;
     });
   }, [
+    publishedRoadmaps,
     searchQuery,
     level,
     category,

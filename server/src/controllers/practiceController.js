@@ -1,107 +1,70 @@
 import PracticeQuestion from "../models/PracticeQuestion.js";
 import PracticeAttempt from "../models/PracticeAttempt.js";
 import User from "../models/User.js";
+import { seedPracticeQuestions } from "../seeds/seedAssessments.js";
 
-const SEED_PRACTICE = [
-  {
-    questionId: "js-closure-01",
-    title: "Closure & Variable Scope",
-    skillSlug: "javascript",
-    topic: "Closures",
-    difficulty: "Medium",
-    format: "mcq",
-    description: "What will be logged to the console when `counter()` is executed twice?",
-    codeSnippet: `function makeCounter() {\n  let count = 0;\n  return function() {\n    count += 1;\n    return count;\n  };\n}\nconst counter = makeCounter();\nconsole.log(counter(), counter());`,
-    options: ["0 1", "1 2", "1 1", "undefined undefined"],
-    acceptedAnswers: ["1 2", "1"],
-    explanation: "The returned function closes over the local variable `count` and increments its value on each call, producing 1 then 2.",
-    constraints: ["ECMAScript 2015+ execution environment"],
-    hints: ["Consider whether `count` is re-initialized on every inner function call."],
-  },
-  {
-    questionId: "react-effect-cleanup-01",
-    title: "useEffect Cleanup Function",
-    skillSlug: "react",
-    topic: "Hooks",
-    difficulty: "Easy",
-    format: "mcq",
-    description: "When does the cleanup function returned by `useEffect` execute?",
-    codeSnippet: `useEffect(() => {\n  const timer = setInterval(tick, 1000);\n  return () => clearInterval(timer);\n}, [tick]);`,
-    options: [
-      "Only when the browser window closes",
-      "Before the effect runs again and when the component unmounts",
-      "Immediately after the initial render",
-      "Whenever state outside the component changes",
-    ],
-    acceptedAnswers: ["Before the effect runs again and when the component unmounts", "1"],
-    explanation: "React cleans up effects from the previous render before running effects for the next render, and also on unmount.",
-    constraints: ["React 16.8+"],
-    hints: ["Think about preventing memory leaks on repeated effect triggers."],
-  },
-  {
-    questionId: "css-flexbox-center-01",
-    title: "Centering with Flexbox",
-    skillSlug: "css",
-    topic: "Flexbox",
-    difficulty: "Easy",
-    format: "mcq",
-    description: "Which two CSS declarations center a child element both horizontally and vertically inside a flex container?",
-    codeSnippet: `.container {\n  display: flex;\n  /* Which properties go here? */\n}`,
-    options: [
-      "justify-content: center; align-items: center;",
-      "text-align: center; vertical-align: middle;",
-      "margin: auto 0; float: center;",
-      "align-content: middle; justify-items: center;",
-    ],
-    acceptedAnswers: ["justify-content: center; align-items: center;", "0"],
-    explanation: "`justify-content: center` centers along the main axis, and `align-items: center` centers along the cross axis.",
-    constraints: ["Standard CSS3 Display Flex"],
-    hints: ["One property targets the main axis, the other targets the cross axis."],
-  },
-  {
-    questionId: "html-semantic-element-01",
-    title: "Main Content Semantic Tag",
-    skillSlug: "html",
-    topic: "Semantic Structure",
-    difficulty: "Easy",
-    format: "short_answer",
-    description: "What single HTML5 tag should enclose the dominant, non-repeated content of the <body> (excluding headers, footers and navigation)? Answer with just the tag name (without brackets).",
-    codeSnippet: `<body>\n  <header>...</header>\n  <!-- What tag goes here? -->\n  <footer>...</footer>\n</body>`,
-    options: [],
-    acceptedAnswers: ["main", "<main>", "<main></main>"],
-    explanation: "The <main> tag designates the dominant contents of the document unique to that page.",
-    constraints: ["A document must not have more than one non-hidden <main> element."],
-    hints: ["It is a 4-letter word starting with 'm'."],
-  },
-  {
-    questionId: "node-status-code-01",
-    title: "REST HTTP Created Status",
-    skillSlug: "node-js",
-    topic: "HTTP & REST",
-    difficulty: "Easy",
-    format: "short_answer",
-    description: "Which standard 3-digit HTTP status code indicates that a request has succeeded and resulted in a new resource being created?",
-    codeSnippet: `app.post('/api/items', (req, res) => {\n  const item = createItem(req.body);\n  res.status(/* ??? */).json(item);\n});`,
-    options: [],
-    acceptedAnswers: ["201"],
-    explanation: "HTTP 201 Created signifies that the request succeeded and a new resource was generated.",
-    constraints: ["RFC 7231 standard"],
-    hints: ["It is in the 2xx success range."],
-  },
-];
+let seedPromise = null;
 
 async function ensureSeedPractice() {
-  for (const item of SEED_PRACTICE) {
-    await PracticeQuestion.findOneAndUpdate(
-      { questionId: item.questionId },
-      { $setOnInsert: item },
-      { upsert: true, setDefaultsOnInsert: true }
-    );
+  if (!seedPromise) {
+    seedPromise = seedPracticeQuestions().catch((err) => {
+      seedPromise = null;
+      throw err;
+    });
   }
+  return seedPromise;
 }
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const SKILL_SLUG_ALIASES = {
+  "node-js": "nodejs",
+  "next-js": "nextjs",
+  "express-js": "expressjs",
+  reactjs: "react",
+  "react-js": "react",
+  "git-github": "git",
+  github: "git",
+};
+
+function getSkillSlugVariants(rawSlug) {
+  const normalized = String(rawSlug || "").trim().toLowerCase();
+  const canonical = SKILL_SLUG_ALIASES[normalized] || normalized;
+  const variants = new Set([normalized, canonical]);
+  for (const [alias, target] of Object.entries(SKILL_SLUG_ALIASES)) {
+    if (target === canonical) variants.add(alias);
+  }
+  return Array.from(variants);
+}
+
+/**
+ * GET /api/practice/counts
+ * Public lightweight endpoint returning practice question count without exposing answers.
+ */
+export async function getPracticeCounts(req, res, next) {
+  try {
+    await ensureSeedPractice();
+
+    const { skillSlug, difficulty } = req.query;
+    const filter = {};
+    if (typeof skillSlug === "string" && skillSlug.trim()) {
+      filter.skillSlug = { $in: getSkillSlugVariants(skillSlug) };
+    }
+    if (typeof difficulty === "string" && difficulty.trim() && difficulty !== "All") {
+      filter.difficulty = difficulty.trim();
+    }
+
+    const count = await PracticeQuestion.countDocuments(filter);
+
+    return res.status(200).json({
+      success: true,
+      count,
+    });
+  } catch (err) {
+    return next(err);
+  }
 }
 
 /**
@@ -116,7 +79,7 @@ export async function getPracticeQuestions(req, res, next) {
     const filter = {};
 
     if (typeof skillSlug === "string" && skillSlug.trim()) {
-      filter.skillSlug = skillSlug.trim();
+      filter.skillSlug = { $in: getSkillSlugVariants(skillSlug) };
     }
     if (typeof topic === "string" && topic.trim() && topic !== "All") {
       filter.topic = topic.trim();

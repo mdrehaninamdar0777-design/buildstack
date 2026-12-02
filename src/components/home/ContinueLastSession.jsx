@@ -48,7 +48,7 @@ export default function ContinueLastSession() {
             </div>
 
             <Link
-              href="/learn/skills/react"
+              href={session.href || "/learn/skills/react"}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-200 px-3.5 py-1.5 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50"
             >
               <span>Continue</span>

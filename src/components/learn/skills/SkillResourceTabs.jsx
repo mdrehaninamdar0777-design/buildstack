@@ -39,12 +39,25 @@ const tabs = [
 export default function SkillResourceTabs({
   activeTab,
   onChange,
+  counts,
 }) {
   return (
     <div className="flex overflow-x-auto border-b border-neutral-100 bg-neutral-50/50 p-2 sm:p-3 gap-1.5 sm:gap-2">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const active = activeTab === tab.id;
+        const tabCount =
+          tab.id === "notes"
+            ? counts?.notes
+            : tab.id === "videos"
+            ? counts?.video
+            : tab.id === "documentation"
+            ? counts?.documentation
+            : tab.id === "quiz"
+            ? counts?.quiz
+            : tab.id === "practice"
+            ? counts?.practice
+            : undefined;
 
         return (
           <button
@@ -58,7 +71,10 @@ export default function SkillResourceTabs({
             }`}
           >
             <Icon className="h-4 w-4" />
-            {tab.label}
+            <span>
+              {tab.label}
+              {typeof tabCount === "number" ? ` (${tabCount})` : ""}
+            </span>
           </button>
         );
       })}

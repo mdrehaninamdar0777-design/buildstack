@@ -1,28 +1,29 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { domains as catalogDomains } from "@/data/learn/domains.data";
+import { getPublishedDomains } from "@/data/learn/domains.data";
 import DomainFilters from "./DomainFilters";
 import DomainGrid from "./DomainGrid";
 
-export default function DomainExplorer({ domains = catalogDomains }) {
+export default function DomainExplorer({ domains }) {
+  const catalogDomains = useMemo(() => domains || getPublishedDomains(), [domains]);
   const [activeTab, setActiveTab] = useState("all");
   const [viewMode, setViewMode] = useState("grid");
 
   const filteredDomains = useMemo(() => {
     switch (activeTab) {
       case "beginner":
-        return domains.filter(
+        return catalogDomains.filter(
           (d) => d.difficulty === "Beginner to Advanced"
         );
 
       case "advanced":
-        return domains.filter(
+        return catalogDomains.filter(
           (d) => d.difficulty === "Intermediate to Advanced"
         );
 
       case "most-tech":
-        return [...domains].sort(
+        return [...catalogDomains].sort(
           (a, b) =>
             (b.technologies || 0) - (a.technologies || 0) ||
             (b.roadmaps || 0) - (a.roadmaps || 0)
@@ -30,9 +31,9 @@ export default function DomainExplorer({ domains = catalogDomains }) {
 
       case "all":
       default:
-        return domains;
+        return catalogDomains;
     }
-  }, [domains, activeTab]);
+  }, [catalogDomains, activeTab]);
 
   return (
     <div>

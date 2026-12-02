@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { verifyToken } from "../middleware/auth.js";
 import {
+  getQuizCounts,
   getQuizzes,
   getQuizById,
   submitQuiz,
@@ -8,6 +9,8 @@ import {
 } from "../controllers/quizController.js";
 
 const router = Router();
+
+router.get("/counts", getQuizCounts);
 
 router.use(verifyToken);
 

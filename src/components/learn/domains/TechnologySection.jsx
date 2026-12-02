@@ -1,10 +1,15 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  BarChart3,
+  Brain,
   Code2,
+  Cpu,
   Database,
+  Layers,
   Monitor,
   Server,
+  Wrench,
 } from "lucide-react";
 
 import TechnologyCard from "./TechnologyCard";
@@ -13,21 +18,41 @@ const sectionIcons = {
   Frontend: Monitor,
   Backend: Server,
   Database: Database,
+  Tools: Wrench,
+  Languages: Code2,
+  "Core CS": Cpu,
+  Foundations: Layers,
+  "AI & ML": Brain,
+  Frameworks: Layers,
+  Libraries: Layers,
+  Visualization: BarChart3,
+  "Data & Analytics": Database,
 };
 
 const sectionColors = {
   Frontend: "text-blue-600",
   Backend: "text-green-600",
   Database: "text-indigo-600",
+  Tools: "text-amber-600",
+  Languages: "text-emerald-600",
+  "Core CS": "text-cyan-600",
+  Foundations: "text-purple-600",
+  "AI & ML": "text-purple-600",
+  Frameworks: "text-orange-600",
+  Libraries: "text-blue-600",
+  Visualization: "text-rose-600",
+  "Data & Analytics": "text-indigo-600",
 };
 
 export default function TechnologySection({
   title,
+  sectionKey,
   technologies,
   count,
 }) {
-  const Icon = sectionIcons[title] || Code2;
-  const iconColor = sectionColors[title] || "text-neutral-700";
+  const lookup = sectionKey || title;
+  const Icon = sectionIcons[lookup] || Code2;
+  const iconColor = sectionColors[lookup] || "text-neutral-700";
 
   return (
     <section className="rounded-2xl border border-neutral-200 bg-white p-4 lg:p-5">

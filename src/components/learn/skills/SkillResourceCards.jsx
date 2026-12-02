@@ -5,7 +5,7 @@ import {
   Video,
 } from "lucide-react";
 
-export default function SkillResourceCards({ skill, onSelectTab }) {
+export default function SkillResourceCards({ skill, counts, onSelectTab }) {
   const name = skill.name || "React";
 
   const cards = [
@@ -13,6 +13,10 @@ export default function SkillResourceCards({ skill, onSelectTab }) {
       tabId: "videos",
       icon: Video,
       title: "Video Lectures",
+      countLabel:
+        typeof counts?.video === "number"
+          ? `${counts.video} ${counts.video === 1 ? "Tutorial" : "Tutorials"}`
+          : null,
       description: `Watch step-by-step video lectures to learn ${name} visually and practically.`,
       action: "Browse Videos",
     },
@@ -20,6 +24,10 @@ export default function SkillResourceCards({ skill, onSelectTab }) {
       tabId: "documentation",
       icon: Link2,
       title: "Documentation",
+      countLabel:
+        typeof counts?.documentation === "number"
+          ? `${counts.documentation} ${counts.documentation === 1 ? "Guide" : "Guides"}`
+          : null,
       description: `Access official ${name} documentation and trusted resources.`,
       action: "View Documentation",
     },
@@ -27,6 +35,10 @@ export default function SkillResourceCards({ skill, onSelectTab }) {
       tabId: "quiz",
       icon: Brain,
       title: "Quiz",
+      countLabel:
+        typeof counts?.quiz === "number"
+          ? `${counts.quiz} ${counts.quiz === 1 ? "Question" : "Questions"}`
+          : null,
       description: "Test your understanding with quizzes and track your progress.",
       action: "Start Quiz",
     },
@@ -34,6 +46,10 @@ export default function SkillResourceCards({ skill, onSelectTab }) {
       tabId: "practice",
       icon: Code2,
       title: "Practice",
+      countLabel:
+        typeof counts?.practice === "number"
+          ? `${counts.practice} ${counts.practice === 1 ? "Challenge" : "Challenges"}`
+          : null,
       description: "Solve practice questions and coding challenges to strengthen your skills.",
       action: "Start Practice",
     },
@@ -50,7 +66,14 @@ export default function SkillResourceCards({ skill, onSelectTab }) {
             className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs"
           >
             <div>
-              <Icon className="h-6 w-6 text-neutral-800" />
+              <div className="flex items-center justify-between gap-2">
+                <Icon className="h-6 w-6 text-neutral-800" />
+                {card.countLabel && (
+                  <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-600">
+                    {card.countLabel}
+                  </span>
+                )}
+              </div>
 
               <h3 className="mt-4 font-semibold text-neutral-900">
                 {card.title}

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { getPublishedSkills } from "@/data/learn/skills.data";
 
 function SelectFilter({ value, onChange, options }) {
   return (
@@ -30,6 +31,10 @@ export default function SkillFilters({
   onLevelChange,
   onSortChange,
 }) {
+  const categories = Array.from(
+    new Set(getPublishedSkills().map((s) => s.category).filter(Boolean))
+  );
+
   return (
     <div className="flex flex-wrap gap-3">
       <SelectFilter
@@ -37,13 +42,7 @@ export default function SkillFilters({
         onChange={onCategoryChange}
         options={[
           { value: "all", label: "All Categories" },
-          { value: "Frontend", label: "Frontend" },
-          { value: "Web Development", label: "Web Development" },
-          { value: "Backend Development", label: "Backend Development" },
-          { value: "Database", label: "Database" },
-          { value: "Software Development", label: "Software Development" },
-          { value: "DevOps", label: "DevOps" },
-          { value: "Developer Tools", label: "Developer Tools" },
+          ...categories.map((cat) => ({ value: cat, label: cat })),
         ]}
       />
 
@@ -63,8 +62,8 @@ export default function SkillFilters({
         onChange={onSortChange}
         options={[
           { value: "recommended", label: "Recommended" },
-          { value: "name", label: "Name" },
-          { value: "progress", label: "Progress" },
+          { value: "name", label: "Name (A–Z)" },
+          { value: "level", label: "Difficulty" },
         ]}
       />
     </div>

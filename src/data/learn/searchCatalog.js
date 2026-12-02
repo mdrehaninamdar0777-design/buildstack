@@ -1,25 +1,18 @@
-import { roadmaps } from "./roadmaps.data";
-import { skills } from "./skills.data";
-import { domains } from "./domains.data";
+import { getPublishedRoadmaps } from "./roadmaps.data.js";
+import { getPublishedSkills } from "./skills.data.js";
+import { getPublishedDomains } from "./domains.data.js";
 
 /**
  * Returns a unified, normalized array of search items covering all
- * existing roadmaps, skills, and domains in BuildStack.
- *
- * Each item contains:
- * - id: unique string
- * - slug: item identifier for routing
- * - type: "Roadmaps" | "Skills" | "Domains"
- * - title: display title
- * - description: brief summary
- * - level: difficulty rating
- * - duration: estimated duration or lessons/tech count
- * - category: parent domain or topic
- * - technologies: array of associated tools
- * - href: target detail page route
+ * published roadmaps, skills, and domains in BuildStack.
  */
 export function getUnifiedSearchIndex() {
-  const roadmapItems = (roadmaps || []).map((r) => ({
+  const publishedDomains = getPublishedDomains();
+  const domainTitleBySlug = new Map(
+    publishedDomains.map((d) => [d.slug, d.title])
+  );
+
+  const roadmapItems = getPublishedRoadmaps().map((r) => ({
     id: `roadmap-${r.slug || r.id}`,
     slug: r.slug || r.id,
     type: "Roadmaps",
@@ -32,20 +25,26 @@ export function getUnifiedSearchIndex() {
     href: `/learn/roadmaps/${r.slug || r.id}`,
   }));
 
-  const skillItems = (skills || []).map((s) => ({
-    id: `skill-${s.slug || s.id}`,
-    slug: s.slug || s.id,
-    type: "Skills",
-    title: s.name,
-    description: s.description || `Master ${s.name} fundamentals and applications.`,
-    level: s.level || "Beginner",
-    duration: s.duration || `${s.lessons || 0} Lessons`,
-    category: s.category || "Development",
-    technologies: [s.name],
-    href: `/learn/skills/${s.slug || s.id}`,
-  }));
+  const skillItems = getPublishedSkills().map((s) => {
+    const domainTitles = (s.domains || [])
+      .map((slug) => domainTitleBySlug.get(slug))
+      .filter(Boolean);
 
-  const domainItems = (domains || []).map((d) => ({
+    return {
+      id: `skill-${s.slug || s.id}`,
+      slug: s.slug || s.id,
+      type: "Skills",
+      title: s.name,
+      description: s.description || `Master ${s.name} fundamentals and applications.`,
+      level: s.level || "Beginner",
+      duration: s.duration || `${s.lessons || 0} Lessons`,
+      category: domainTitles.join(", ") || s.category || "Development",
+      technologies: [s.name, ...domainTitles],
+      href: `/learn/skills/${s.slug || s.id}`,
+    };
+  });
+
+  const domainItems = publishedDomains.map((d) => ({
     id: `domain-${d.slug || d.id}`,
     slug: d.slug || d.id,
     type: "Domains",

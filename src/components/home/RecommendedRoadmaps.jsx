@@ -39,9 +39,12 @@ export default function RecommendedRoadmaps() {
               </div>
 
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-bold text-neutral-900">
+                <Link
+                  href={`/learn/roadmaps/${roadmap.slug}`}
+                  className="block truncate text-sm font-bold text-neutral-900 hover:underline"
+                >
                   {roadmap.title}
-                </h3>
+                </Link>
 
                 <span className="mt-1.5 inline-block rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
                   {roadmap.level}

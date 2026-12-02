@@ -31,7 +31,7 @@ export default function RecommendedSkills() {
         {recommendedSkills.map((skill) => (
           <Link
             key={skill.title}
-            href={`/learn/skills/${skill.title.toLowerCase().replace(/[^a-z0-9]/g, "")}`}
+            href={`/learn/skills/${skill.slug || skill.title.toLowerCase().replace(/[^a-z0-9]/g, "")}`}
             className="group rounded-xl border border-neutral-200 p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-400 hover:shadow-2xs"
           >
             <div className="flex items-center gap-3">

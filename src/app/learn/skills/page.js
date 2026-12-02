@@ -8,7 +8,7 @@ import {
   SkillGrid,
 } from "@/components/learn/skills";
 
-import { skills } from "@/data/learn/skills.data";
+import { getPublishedSkills } from "@/data/learn/skills.data";
 
 export default function SkillsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -16,15 +16,18 @@ export default function SkillsPage() {
   const [level, setLevel] = useState("all");
   const [sort, setSort] = useState("recommended");
 
+  const publishedSkills = useMemo(() => getPublishedSkills(), []);
+
   const filteredSkills = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    const results = skills.filter((skill) => {
+    const results = publishedSkills.filter((skill) => {
       const matchesSearch =
         !query ||
         skill.name.toLowerCase().includes(query) ||
         skill.description.toLowerCase().includes(query) ||
-        skill.category.toLowerCase().includes(query);
+        skill.category.toLowerCase().includes(query) ||
+        skill.domains?.some((d) => d.toLowerCase().includes(query));
 
       const matchesCategory =
         category === "all" || skill.category === category;
@@ -35,18 +38,21 @@ export default function SkillsPage() {
       return matchesSearch && matchesCategory && matchesLevel;
     });
 
-    return [...results].sort((a, b) => {
-      if (sort === "name") {
-        return a.name.localeCompare(b.name);
-      }
+    if (sort === "name") {
+      return [...results].sort((a, b) => a.name.localeCompare(b.name));
+    }
 
-      if (sort === "progress") {
-        return b.progress - a.progress;
-      }
+    if (sort === "level") {
+      const rank = { Beginner: 0, Intermediate: 1, Advanced: 2 };
+      return [...results].sort(
+        (a, b) =>
+          (rank[a.level] ?? 99) - (rank[b.level] ?? 99) ||
+          a.name.localeCompare(b.name)
+      );
+    }
 
-      return b.progress - a.progress;
-    });
-  }, [searchQuery, category, level, sort]);
+    return results;
+  }, [publishedSkills, searchQuery, category, level, sort]);
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-10 lg:px-10">

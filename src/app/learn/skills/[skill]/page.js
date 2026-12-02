@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
 import {
   SkillDetailHeader,
@@ -15,16 +16,60 @@ import {
   ResourceCatalogTab,
 } from "@/components/learn/skills";
 
-import { skills } from "@/data/learn/skills.data";
+import { getSkillBySlug } from "@/data/learn/skills.data";
+import { getResourceCountsBySkill } from "@/data/learn/resources.data";
+import { getStudyNotesBySkill } from "@/data/learn/studyNotes.data";
+import { getQuizCounts, getPracticeCounts } from "@/lib/api";
 
 export default function SkillDetailPage({ params }) {
   const { skill: slug } = use(params);
 
-  const skill = skills.find(
-    (item) => item.slug === slug
-  );
-
   const [activeTab, setActiveTab] = useState("notes");
+  const [quizCount, setQuizCount] = useState(undefined);
+  const [practiceCount, setPracticeCount] = useState(undefined);
+
+  const skill = getSkillBySlug(slug);
+
+  useEffect(() => {
+    if (!skill?.slug) return;
+    let cancelled = false;
+
+    Promise.allSettled([
+      getQuizCounts({ skillSlug: skill.slug }),
+      getPracticeCounts({ skillSlug: skill.slug }),
+    ]).then(([quizRes, practiceRes]) => {
+      if (cancelled) return;
+      if (
+        quizRes.status === "fulfilled" &&
+        typeof quizRes.value?.questionCount === "number"
+      ) {
+        setQuizCount(quizRes.value.questionCount);
+      }
+      if (
+        practiceRes.status === "fulfilled" &&
+        typeof practiceRes.value?.count === "number"
+      ) {
+        setPracticeCount(practiceRes.value.count);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [skill?.slug]);
+  const skillNotes = useMemo(
+    () => (skill ? getStudyNotesBySkill(skill.slug) : []),
+    [skill]
+  );
+  const resourceCounts = useMemo(() => {
+    if (!skill) return null;
+    return {
+      ...getResourceCountsBySkill(skill.slug),
+      notes: skillNotes.length,
+      quiz: quizCount,
+      practice: practiceCount,
+    };
+  }, [skill, skillNotes.length, quizCount, practiceCount]);
 
   const handleSelectResourceTab = (tabId) => {
     setActiveTab(tabId);
@@ -52,15 +97,22 @@ export default function SkillDetailPage({ params }) {
     <div className="mx-auto max-w-[1400px] px-6 py-8 lg:px-10">
 
       {/* Breadcrumb */}
-      <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-neutral-500">
-        <span>Learn</span>
-        <span>›</span>
-        <span>Skills</span>
-        <span>›</span>
-        <span className="font-medium text-neutral-900">
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-6 flex flex-wrap items-center gap-2 text-sm text-neutral-500"
+      >
+        <Link href="/learn" className="transition hover:text-neutral-900">
+          Learn
+        </Link>
+        <span aria-hidden="true">›</span>
+        <Link href="/learn/skills" className="transition hover:text-neutral-900">
+          Skills
+        </Link>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page" className="font-medium text-neutral-900">
           {skill.name}
         </span>
-      </div>
+      </nav>
 
       {/* Header */}
       <SkillDetailHeader
@@ -83,10 +135,11 @@ export default function SkillDetailPage({ params }) {
         <SkillResourceTabs
           activeTab={activeTab}
           onChange={setActiveTab}
+          counts={resourceCounts}
         />
 
         {activeTab === "notes" && (
-          <NotesSection notes={skill.notes} />
+          <NotesSection key={skill.slug} notes={skillNotes} />
         )}
 
         {activeTab === "documentation" && (
@@ -98,17 +151,29 @@ export default function SkillDetailPage({ params }) {
         )}
 
         {activeTab === "quiz" && (
-          <QuizRunner skillSlug={skill.slug} skillTitle={skill.name} />
+          <QuizRunner
+            skillSlug={skill.slug}
+            skillTitle={skill.name}
+            onCountLoaded={setQuizCount}
+          />
         )}
 
         {activeTab === "practice" && (
-          <PracticeRunner skillSlug={skill.slug} skillTitle={skill.name} />
+          <PracticeRunner
+            skillSlug={skill.slug}
+            skillTitle={skill.name}
+            onCountLoaded={setPracticeCount}
+          />
         )}
       </section>
 
       {/* Resource cards */}
       <div className="mt-4">
-        <SkillResourceCards skill={skill} onSelectTab={handleSelectResourceTab} />
+        <SkillResourceCards
+          skill={skill}
+          counts={resourceCounts}
+          onSelectTab={handleSelectResourceTab}
+        />
       </div>
 
       {/* Coming soon */}

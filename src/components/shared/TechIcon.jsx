@@ -635,12 +635,146 @@ export function TechIcon({ name, className = "h-5 w-5", size }) {
     case "artificial-intelligence":
     case "machine-learning":
     case "machine learning":
+    case "deep-learning":
+    case "deep learning":
+    case "generative-ai":
+    case "generative ai":
       return (
         <div
           className={`flex items-center justify-center rounded-xl bg-purple-600 text-white ${className}`}
           style={style}
         >
           <Sparkles className="h-5 w-5" />
+        </div>
+      );
+
+    // Tailwind CSS
+    case "tailwind":
+    case "tailwind-css":
+    case "tailwind css":
+    case "tailwindcss":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-sky-500 text-white font-extrabold text-xs ${className}`}
+          style={style}
+        >
+          TW
+        </div>
+      );
+
+    // C
+    case "c":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-blue-700 text-white font-extrabold text-sm ${className}`}
+          style={style}
+        >
+          C
+        </div>
+      );
+
+    // C++
+    case "cpp":
+    case "c++":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-indigo-700 text-white font-extrabold text-xs ${className}`}
+          style={style}
+        >
+          C++
+        </div>
+      );
+
+    // Data Structures & Algorithms
+    case "data-structures-algorithms":
+    case "data structures & algorithms":
+    case "dsa":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-emerald-700 text-white font-extrabold text-[11px] ${className}`}
+          style={style}
+        >
+          DSA
+        </div>
+      );
+
+    // Object-Oriented Programming
+    case "object-oriented-programming":
+    case "object-oriented programming":
+    case "oop":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-teal-600 text-white font-extrabold text-[11px] ${className}`}
+          style={style}
+        >
+          OOP
+        </div>
+      );
+
+    // Mathematics for AI
+    case "mathematics-for-ai":
+    case "mathematics for ai":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-violet-600 text-white font-extrabold text-xs ${className}`}
+          style={style}
+        >
+          ∑x
+        </div>
+      );
+
+    // TensorFlow
+    case "tensorflow":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-orange-500 text-white font-extrabold text-xs ${className}`}
+          style={style}
+        >
+          TF
+        </div>
+      );
+
+    // NumPy
+    case "numpy":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-sky-700 text-white font-extrabold text-[11px] ${className}`}
+          style={style}
+        >
+          NP
+        </div>
+      );
+
+    // Pandas
+    case "pandas":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-indigo-900 text-white font-extrabold text-[11px] ${className}`}
+          style={style}
+        >
+          PD
+        </div>
+      );
+
+    // Matplotlib
+    case "matplotlib":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-amber-600 text-white ${className}`}
+          style={style}
+        >
+          <BarChart3 className="h-5 w-5" />
+        </div>
+      );
+
+    // Statistics
+    case "statistics":
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl bg-rose-600 text-white font-extrabold text-xs ${className}`}
+          style={style}
+        >
+          μσ
         </div>
       );
 

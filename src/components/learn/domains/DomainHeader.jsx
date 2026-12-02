@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BarChart3, BookOpen, Clock3, Globe2, Code2 } from "lucide-react";
 import { TechIcon } from "@/components/shared";
 
@@ -21,15 +22,22 @@ export default function DomainHeader({ domain }) {
   return (
     <>
       {/* Breadcrumb */}
-      <div className="mb-6 flex items-center gap-2 text-sm text-neutral-500">
-        <span>Learn</span>
-        <span>›</span>
-        <span>Domains</span>
-        <span>›</span>
-        <span className="font-medium text-neutral-900">
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-6 flex flex-wrap items-center gap-2 text-sm text-neutral-500"
+      >
+        <Link href="/learn" className="transition hover:text-neutral-900">
+          Learn
+        </Link>
+        <span aria-hidden="true">›</span>
+        <Link href="/learn/domains" className="transition hover:text-neutral-900">
+          Domains
+        </Link>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page" className="font-medium text-neutral-900">
           {domain.title}
         </span>
-      </div>
+      </nav>
 
       {/* Hero */}
       <section className="relative overflow-hidden">
@@ -47,8 +55,7 @@ export default function DomainHeader({ domain }) {
               </h1>
 
               <p className="mt-3 max-w-2xl text-base leading-7 text-neutral-600">
-                Learn to build modern websites and web applications from
-                scratch and become a job-ready developer.
+                {domain.description}
               </p>
             </div>
           </div>

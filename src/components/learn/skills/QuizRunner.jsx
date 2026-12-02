@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   HelpCircle,
   Clock3,
@@ -13,9 +14,11 @@ import {
   ArrowLeft,
   Calendar,
 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { getQuizzes, submitQuiz, getQuizAttempts } from "@/lib/api";
 
-export default function QuizRunner({ skillSlug, skillTitle }) {
+export default function QuizRunner({ skillSlug, skillTitle, onCountLoaded }) {
+  const { user, loading: authLoading } = useAuth();
   const [quizzes, setQuizzes] = useState([]);
   const [activeQuiz, setActiveQuiz] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -29,12 +32,18 @@ export default function QuizRunner({ skillSlug, skillTitle }) {
   const [attempts, setAttempts] = useState([]);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      return;
+    }
+
     let active = true;
     getQuizzes({ skillSlug })
       .then(async (res) => {
         if (!active || !res?.success || !res.quizzes?.length) return;
         setQuizzes(res.quizzes);
         setActiveQuiz(res.quizzes[0]);
+        onCountLoaded?.(res.quizzes[0]?.questions?.length || 0);
 
         try {
           const attRes = await getQuizAttempts(res.quizzes[0].quizId);
@@ -55,7 +64,7 @@ export default function QuizRunner({ skillSlug, skillTitle }) {
     return () => {
       active = false;
     };
-  }, [skillSlug]);
+  }, [skillSlug, user, authLoading, onCountLoaded]);
 
   const handleStartQuiz = () => {
     setSelectedAnswers({});
@@ -109,10 +118,33 @@ export default function QuizRunner({ skillSlug, skillTitle }) {
     }
   };
 
-  if (loading) {
+  if (authLoading || (user && loading)) {
     return (
       <div className="flex h-56 items-center justify-center p-6">
         <Loader2 className="h-7 w-7 animate-spin text-neutral-400" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="p-8 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500">
+          <HelpCircle className="h-6 w-6" />
+        </div>
+        <h3 className="mt-4 text-base font-bold text-neutral-900">
+          Sign in to Take the {skillTitle || "Skill"} Quiz
+        </h3>
+        <p className="mt-1 text-xs text-neutral-500">
+          Track your quiz attempts, review explanations, and earn achievement badges.
+        </p>
+        <Link
+          href="/login"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-black px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+        >
+          Sign In
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
       </div>
     );
   }

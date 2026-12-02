@@ -1,30 +1,46 @@
-import { Map, Code, FileText, Users, Clock } from "lucide-react";
+import { Map, Code, FileText, Layers, BookOpen } from "lucide-react";
+import { getPublishedDomains } from "@/data/learn/domains.data";
+import { getPublishedRoadmaps } from "@/data/learn/roadmaps.data";
+import { getPublishedSkills } from "@/data/learn/skills.data";
+import { getResourcesBySkill } from "@/data/learn/resources.data";
+
+const publishedDomains = getPublishedDomains();
+const publishedRoadmaps = getPublishedRoadmaps();
+const publishedSkills = getPublishedSkills();
+const totalLessons = publishedRoadmaps.reduce(
+  (sum, r) => sum + (r.lessonsCount || 0),
+  0
+);
+const totalResources = publishedSkills.reduce(
+  (sum, s) => sum + getResourcesBySkill(s.slug).length,
+  0
+);
 
 const stats = [
   {
+    icon: Layers,
+    value: `${publishedDomains.length}`,
+    label: "Core Domains",
+  },
+  {
     icon: Map,
-    value: "50+",
+    value: `${publishedRoadmaps.length}`,
     label: "Learning Paths",
   },
   {
     icon: Code,
-    value: "600+",
+    value: `${publishedSkills.length}`,
     label: "Skills",
   },
   {
+    icon: BookOpen,
+    value: `${totalLessons}`,
+    label: "Guided Lessons",
+  },
+  {
     icon: FileText,
-    value: "5000+",
-    label: "Resources",
-  },
-  {
-    icon: Users,
-    value: "10K+",
-    label: "Developers",
-  },
-  {
-    icon: Clock,
-    value: "1M+",
-    label: "Learning Hours",
+    value: `${totalResources}`,
+    label: "Curated Resources",
   },
 ];
 

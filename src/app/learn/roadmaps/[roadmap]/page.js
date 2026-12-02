@@ -16,20 +16,16 @@ import {
   FileText,
   Lightbulb,
   Search,
-  Trophy,
-  Atom,
-  Server,
   Layers,
-  FlaskConical,
-  Triangle,
-  Briefcase,
   Play,
   CheckCircle2,
   Loader2,
   Trash2,
 } from "lucide-react";
 
-import { roadmaps } from "@/data/learn/roadmaps.data";
+import { getRoadmapBySlug } from "@/data/learn/roadmaps.data";
+import { getCurriculumForRoadmap } from "@/data/learn/roadmapCurricula.data";
+import { getSkillBySlug } from "@/data/learn/skills.data";
 import { TechIcon } from "@/components/shared";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -41,91 +37,6 @@ import {
   addBookmark,
   removeBookmark,
 } from "@/lib/api";
-
-const ROADMAP_SECTIONS_TEMPLATES = {
-  default: [
-    {
-      id: "foundation",
-      title: "Foundation & Core Principles",
-      icon: Trophy,
-      iconColor: "text-amber-500",
-      skills: [
-        { id: "f-html", name: "HTML5 Semantic Structure", duration: "1 Week", badge: "Essential", tech: "HTML" },
-        { id: "f-css", name: "Modern CSS3 & Flexbox/Grid", duration: "1 Week", badge: "Essential", tech: "CSS" },
-        { id: "f-js", name: "JavaScript ES6+ Fundamentals", duration: "2 Weeks", badge: "Essential", tech: "JavaScript" },
-        { id: "f-git", name: "Git Version Control", duration: "3 Days", badge: "Essential", tech: "Git" },
-        { id: "f-gh", name: "GitHub Collaboration & CI", duration: "2 Days", badge: "Essential", tech: "GitHub" },
-      ],
-    },
-    {
-      id: "frameworks",
-      title: "Frontend Frameworks & UI Architecture",
-      icon: Atom,
-      iconColor: "text-cyan-500",
-      skills: [
-        { id: "fw-react", name: "React 19 Components & Hooks", duration: "3 Weeks", badge: "Crucial", tech: "React" },
-        { id: "fw-nextjs", name: "Next.js App Router & SSR", duration: "2 Weeks", badge: "Industry Standard", tech: "Next.js" },
-        { id: "fw-tailwind", name: "Tailwind CSS Design Systems", duration: "1 Week", badge: "Styling", tech: "CSS" },
-        { id: "fw-ts", name: "TypeScript Type Safety", duration: "2 Weeks", badge: "Recommended", tech: "TypeScript" },
-      ],
-    },
-    {
-      id: "backend",
-      title: "Backend Services & APIs",
-      icon: Server,
-      iconColor: "text-emerald-500",
-      skills: [
-        { id: "b-node", name: "Node.js Runtime & Event Loop", duration: "2 Weeks", badge: "Backend", tech: "Node.js" },
-        { id: "b-express", name: "Express.js REST APIs", duration: "1 Week", badge: "API", tech: "Node.js" },
-        { id: "b-mongo", name: "MongoDB & Mongoose Schemas", duration: "2 Weeks", badge: "Database", tech: "MongoDB" },
-        { id: "b-auth", name: "Authentication & JWT / Firebase Auth", duration: "1 Week", badge: "Security", tech: "JavaScript" },
-      ],
-    },
-    {
-      id: "state-mgmt",
-      title: "State Management & Data Caching",
-      icon: Layers,
-      iconColor: "text-purple-500",
-      skills: [
-        { id: "sm-context", name: "React Context & Reducers", duration: "1 Week", badge: "Core", tech: "React" },
-        { id: "sm-query", name: "TanStack Query & Async Caching", duration: "1 Week", badge: "Data Fetching", tech: "React" },
-        { id: "sm-zustand", name: "Zustand & Global State", duration: "1 Week", badge: "Modern", tech: "JavaScript" },
-      ],
-    },
-    {
-      id: "testing",
-      title: "Testing, Reliability & Quality Assurance",
-      icon: FlaskConical,
-      iconColor: "text-emerald-600",
-      skills: [
-        { id: "t-unit", name: "Unit Testing with Vitest / Jest", duration: "1 Week", badge: "Testing", tech: "JavaScript" },
-        { id: "t-rtl", name: "React Testing Library Components", duration: "1 Week", badge: "Testing", tech: "React" },
-        { id: "t-e2e", name: "End-to-End Testing with Playwright", duration: "1 Week", badge: "E2E", tech: "JavaScript" },
-      ],
-    },
-    {
-      id: "deployment",
-      title: "DevOps, Containerization & Cloud Deployment",
-      icon: Triangle,
-      iconColor: "text-neutral-900",
-      skills: [
-        { id: "d-docker", name: "Docker Container Basics", duration: "1 Week", badge: "DevOps", tech: "Docker" },
-        { id: "d-vercel", name: "Vercel / Cloud Edge Hosting", duration: "3 Days", badge: "Deployment", tech: "Next.js" },
-        { id: "d-cicd", name: "GitHub Actions Workflows", duration: "1 Week", badge: "Automation", tech: "GitHub" },
-      ],
-    },
-    {
-      id: "career",
-      title: "Portfolio, System Design & Interview Prep",
-      icon: Briefcase,
-      iconColor: "text-indigo-500",
-      skills: [
-        { id: "c-portfolio", name: "Production Portfolio Project", duration: "2 Weeks", badge: "Showcase", tech: "React" },
-        { id: "c-interview", name: "Frontend System Design & DSA", duration: "2 Weeks", badge: "Career", tech: "JavaScript" },
-      ],
-    },
-  ],
-};
 
 function SkillIcon({ tech }) {
   return (
@@ -140,9 +51,39 @@ export default function RoadmapDetailPage({ params }) {
   const { user } = useAuth();
   const router = useRouter();
 
-  const roadmap = roadmaps.find((r) => r.slug === roadmapSlug);
+  const roadmap = getRoadmapBySlug(roadmapSlug);
 
-  const sections = ROADMAP_SECTIONS_TEMPLATES.default;
+  const sections = useMemo(() => {
+    if (!roadmap) return [];
+    const curriculum = getCurriculumForRoadmap(roadmap.slug);
+
+    return curriculum.map((stage) => {
+      const primarySkill = getSkillBySlug(stage.primarySkillSlug);
+      return {
+        id: stage.id,
+        title: stage.title,
+        description: stage.description,
+        primarySkillSlug: primarySkill?.slug || stage.primarySkillSlug,
+        primarySkillName: primarySkill?.name || stage.primarySkillSlug,
+        icon: Layers,
+        iconColor: "text-neutral-900 dark:text-neutral-100",
+        skills: (stage.lessons || []).map((lesson) => {
+          const skill = getSkillBySlug(lesson.skillSlug);
+          return {
+            id: lesson.id,
+            legacyIds: lesson.legacyIds || [],
+            slug: skill?.slug || lesson.skillSlug,
+            name: lesson.title,
+            description: lesson.description,
+            objectives: lesson.objectives || [],
+            duration: lesson.duration,
+            badge: skill?.name || lesson.skillSlug,
+            tech: skill?.icon || skill?.name || lesson.skillSlug,
+          };
+        }),
+      };
+    });
+  }, [roadmap]);
 
   // Flatten all skills/lessons to compute totals
   const allLessons = useMemo(() => {
@@ -161,9 +102,12 @@ export default function RoadmapDetailPage({ params }) {
   const [enrolled, setEnrolled] = useState(false);
   const [completedLessons, setCompletedLessons] = useState([]);
   const [isBookmarked, setIsBookmarked] = useState(false);
-  const [expandedSections, setExpandedSections] = useState({
-    foundation: true,
-    frameworks: true,
+  const [expandedSections, setExpandedSections] = useState(() => {
+    const initial = {};
+    sections.slice(0, 2).forEach((s) => {
+      initial[s.id] = true;
+    });
+    return initial;
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [loadingAction, setLoadingAction] = useState(false);
@@ -190,7 +134,17 @@ export default function RoadmapDetailPage({ params }) {
           const current = enrollments.find((r) => r.roadmapId === roadmapSlug);
           if (current) {
             setEnrolled(true);
-            setCompletedLessons(current.completedLessons || []);
+            const rawCompleted = new Set(current.completedLessons || []);
+            const normalizedCompleted = allLessons
+              .filter(
+                (lesson) =>
+                  rawCompleted.has(lesson.id) ||
+                  (lesson.legacyIds || []).some((legacyId) =>
+                    rawCompleted.has(legacyId)
+                  )
+              )
+              .map((lesson) => lesson.id);
+            setCompletedLessons(normalizedCompleted);
           } else {
             setEnrolled(false);
             setCompletedLessons([]);
@@ -212,7 +166,7 @@ export default function RoadmapDetailPage({ params }) {
     return () => {
       isMounted = false;
     };
-  }, [user, roadmapSlug]);
+  }, [user, roadmapSlug, allLessons]);
 
   // Derived progress
   const completedCount = completedLessons.length;
@@ -378,17 +332,22 @@ export default function RoadmapDetailPage({ params }) {
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-8 lg:px-10">
       {/* Breadcrumb */}
-      <div className="mb-6 flex items-center gap-2 text-sm text-neutral-500">
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-6 flex flex-wrap items-center gap-2 text-sm text-neutral-500"
+      >
         <Link href="/learn" className="transition hover:text-neutral-900">
           Learn
         </Link>
-        <span>›</span>
+        <span aria-hidden="true">›</span>
         <Link href="/learn/roadmaps" className="transition hover:text-neutral-900">
           Roadmaps
         </Link>
-        <span>›</span>
-        <span className="font-medium text-neutral-900">{roadmap.title}</span>
-      </div>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page" className="font-medium text-neutral-900">
+          {roadmap.title}
+        </span>
+      </nav>
 
       {/* Roadmap Header */}
       <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs lg:p-8">
@@ -599,20 +558,37 @@ export default function RoadmapDetailPage({ params }) {
 
                   {/* Expanded Skills & Lessons */}
                   {isExpanded && (
-                    <div className="border-t border-neutral-100 px-4 pb-4 pt-2">
-                      <div className="space-y-1">
+                    <div className="border-t border-neutral-100 px-4 pb-4 pt-3">
+                      {(section.description || section.primarySkillSlug) && (
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-neutral-50 px-3.5 py-2.5 text-xs text-neutral-600">
+                          <span className="min-w-0 flex-1">
+                            {section.description}
+                          </span>
+                          {section.primarySkillSlug && (
+                            <Link
+                              href={`/learn/skills/${section.primarySkillSlug}`}
+                              className="inline-flex shrink-0 items-center gap-1 font-semibold text-neutral-900 hover:underline"
+                            >
+                              Explore {section.primarySkillName}
+                              <ArrowRight className="h-3 w-3" />
+                            </Link>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="space-y-1.5">
                         {section.skills.map((skill) => {
                           const isDone = completedLessons.includes(skill.id);
                           return (
                             <div
                               key={skill.id}
-                              className="flex items-center justify-between rounded-xl px-3 py-2.5 transition hover:bg-neutral-50"
+                              className="flex flex-col gap-2 rounded-xl px-3 py-2.5 transition hover:bg-neutral-50 sm:flex-row sm:items-center sm:justify-between"
                             >
-                              <div className="flex items-center gap-3">
+                              <div className="flex min-w-0 items-start gap-3">
                                 <button
                                   type="button"
                                   onClick={() => handleToggleLesson(skill.id, skill.name)}
-                                  className={`flex h-6 w-6 items-center justify-center rounded-lg border transition ${isDone
+                                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition ${isDone
                                       ? "border-black bg-black text-white"
                                       : "border-neutral-300 bg-white text-transparent hover:border-black"
                                     }`}
@@ -623,27 +599,52 @@ export default function RoadmapDetailPage({ params }) {
 
                                 <SkillIcon tech={skill.tech} />
 
-                                <span
-                                  className={`text-sm font-medium ${isDone ? "text-neutral-400 line-through" : "text-neutral-900"
-                                    }`}
-                                >
-                                  {skill.name}
-                                </span>
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span
+                                      className={`text-sm font-medium ${isDone ? "text-neutral-400 line-through" : "text-neutral-900"
+                                        }`}
+                                    >
+                                      {skill.name}
+                                    </span>
 
-                                <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
-                                  {skill.badge}
-                                </span>
+                                    <Link
+                                      href={`/learn/skills/${skill.slug}`}
+                                      className="rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 transition hover:bg-neutral-200"
+                                    >
+                                      {skill.badge}
+                                    </Link>
+                                  </div>
+
+                                  {skill.description && (
+                                    <p className="mt-1 text-xs leading-5 text-neutral-500">
+                                      {skill.description}
+                                    </p>
+                                  )}
+
+                                  {skill.objectives?.length > 0 && (
+                                    <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-neutral-500">
+                                      {skill.objectives.map((obj) => (
+                                        <li key={obj} className="flex items-center gap-1">
+                                          <span className="h-1 w-1 rounded-full bg-neutral-400" />
+                                          <span>{obj}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
                               </div>
 
-                              <div className="flex items-center gap-4 text-xs text-neutral-500">
+                              <div className="flex shrink-0 items-center gap-4 pl-9 text-xs text-neutral-500 sm:pl-0">
                                 <span className="inline-flex items-center gap-1.5">
                                   <Clock3 className="h-3.5 w-3.5 text-neutral-400" />
                                   {skill.duration}
                                 </span>
 
                                 <Link
-                                  href={`/learn/skills/${skill.tech.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
+                                  href={`/learn/skills/${skill.slug}`}
                                   className="text-neutral-400 hover:text-neutral-900 transition"
+                                  aria-label={`Open ${skill.badge} skill`}
                                 >
                                   <ArrowRight className="h-3.5 w-3.5" />
                                 </Link>

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { verifyToken } from "../middleware/auth.js";
 import {
+  getPracticeCounts,
   getPracticeQuestions,
   getPracticeQuestionById,
   submitPracticeAnswer,
@@ -8,6 +9,8 @@ import {
 } from "../controllers/practiceController.js";
 
 const router = Router();
+
+router.get("/counts", getPracticeCounts);
 
 router.use(verifyToken);
 

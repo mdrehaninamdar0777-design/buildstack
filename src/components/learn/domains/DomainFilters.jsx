@@ -49,18 +49,22 @@ export default function DomainFilters({
   };
 
   if (mode === "detail") {
-    const counts = {
-      All: technologies.length,
-      Frontend: technologies.filter((t) => t.category === "Frontend").length,
-      Backend: technologies.filter((t) => t.category === "Backend").length,
-      Database: technologies.filter((t) => t.category === "Database").length,
-      Tools: technologies.filter((t) => t.category === "Tools").length,
-    };
+    const categories = ["All"];
+    const counts = { All: technologies.length };
+
+    for (const tech of technologies) {
+      const cat = tech.category || "Other";
+      if (!counts[cat]) {
+        categories.push(cat);
+        counts[cat] = 0;
+      }
+      counts[cat] += 1;
+    }
 
     return (
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2">
-          {DETAIL_CATEGORIES.map((category, index) => {
+          {categories.map((category, index) => {
             const label = `${category} (${counts[category] ?? 0})`;
             const active =
               activeFilter === category || (index === 0 && !activeFilter);
@@ -69,11 +73,10 @@ export default function DomainFilters({
                 key={category}
                 type="button"
                 onClick={() => onFilterChange?.(category)}
-                className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition ${
-                  active
+                className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition ${active
                     ? "bg-black text-white shadow-xs"
                     : "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
-                }`}
+                  }`}
               >
                 {label}
               </button>
@@ -112,11 +115,10 @@ export default function DomainFilters({
               type="button"
               onClick={() => handleTabClick(item.id)}
               aria-pressed={active}
-              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition ${
-                active
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition ${active
                   ? "bg-black text-white shadow-xs"
                   : "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
-              }`}
+                }`}
             >
               <Icon className="h-3.5 w-3.5" />
               <span>{item.label}</span>
@@ -131,11 +133,10 @@ export default function DomainFilters({
           type="button"
           onClick={() => handleViewChange("grid")}
           aria-pressed={viewMode === "grid"}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            viewMode === "grid"
+          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${viewMode === "grid"
               ? "bg-neutral-100 text-neutral-900"
               : "text-neutral-500 hover:text-neutral-900"
-          }`}
+            }`}
         >
           <LayoutGrid className="h-3.5 w-3.5" />
           <span>Grid</span>
@@ -145,11 +146,10 @@ export default function DomainFilters({
           type="button"
           onClick={() => handleViewChange("list")}
           aria-pressed={viewMode === "list"}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            viewMode === "list"
+          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${viewMode === "list"
               ? "bg-neutral-100 text-neutral-900"
               : "text-neutral-500 hover:text-neutral-900"
-          }`}
+            }`}
         >
           <List className="h-3.5 w-3.5" />
           <span>List</span>

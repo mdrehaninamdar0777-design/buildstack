@@ -1,21 +1,21 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Code2,
   CheckCircle2,
   XCircle,
-  HelpCircle,
   Search,
-  Filter,
   ArrowRight,
   Loader2,
   Lightbulb,
-  Sparkles,
 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { getPracticeQuestions, submitPracticeAnswer } from "@/lib/api";
 
-export default function PracticeRunner({ skillSlug, skillTitle }) {
+export default function PracticeRunner({ skillSlug, skillTitle, onCountLoaded }) {
+  const { user, loading: authLoading } = useAuth();
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedQuestion, setSelectedQuestion] = useState(null);
@@ -31,6 +31,7 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
   const [showHint, setShowHint] = useState(false);
 
   useEffect(() => {
+    if (authLoading || !user) return;
     let active = true;
     getPracticeQuestions({
       skillSlug,
@@ -41,7 +42,14 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
         if (active && res?.success) {
           const list = res.questions || [];
           setQuestions(list);
-          setSelectedQuestion((current) => current || list[0] || null);
+          if (difficultyFilter === "All" && !search.trim()) {
+            onCountLoaded?.(list.length);
+          }
+          setSelectedQuestion((current) =>
+            current && list.some((q) => q.questionId === current.questionId)
+              ? list.find((q) => q.questionId === current.questionId)
+              : list[0] || null
+          );
         }
       })
       .catch((err) => {
@@ -54,7 +62,7 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
     return () => {
       active = false;
     };
-  }, [skillSlug, difficultyFilter, search]);
+  }, [skillSlug, difficultyFilter, search, user, authLoading, onCountLoaded]);
 
   const handleSelectQuestion = (q) => {
     setSelectedQuestion(q);
@@ -85,6 +93,11 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
                 : q
             )
           );
+          setSelectedQuestion((prev) =>
+            prev && prev.questionId === selectedQuestion.questionId
+              ? { ...prev, isSolved: true, isAttempted: true }
+              : prev
+          );
         }
       }
     } catch (err) {
@@ -93,6 +106,29 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
       setSubmitting(false);
     }
   };
+
+  if (!authLoading && !user) {
+    return (
+      <div className="p-8 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500">
+          <Code2 className="h-6 w-6" />
+        </div>
+        <h3 className="mt-4 text-base font-bold text-neutral-900">
+          Sign in to Practice {skillTitle || "This Skill"}
+        </h3>
+        <p className="mt-1 text-xs text-neutral-500">
+          Solve exercises, inspect hints, and track solved problems in your account.
+        </p>
+        <Link
+          href="/login"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-black px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+        >
+          Sign In
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6">
@@ -115,11 +151,11 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
               key={diff}
               type="button"
               onClick={() => setDifficultyFilter(diff)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                difficultyFilter === diff
-                  ? "bg-black text-white"
-                  : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
-              }`}
+              aria-pressed={difficultyFilter === diff}
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${difficultyFilter === diff
+                ? "bg-black text-white"
+                : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
+                }`}
             >
               {diff}
             </button>
@@ -151,24 +187,22 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
                 <div
                   key={q.questionId}
                   onClick={() => handleSelectQuestion(q)}
-                  className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 text-xs transition ${
-                    isCurrent
-                      ? "border-black bg-neutral-900 text-white"
-                      : "border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50"
-                  }`}
+                  className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 text-xs transition ${isCurrent
+                    ? "border-black bg-neutral-900 text-white"
+                    : "border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50"
+                    }`}
                 >
                   <div className="min-w-0 pr-2">
                     <p className="font-semibold truncate">{q.title}</p>
                     <span
-                      className={`mt-1 inline-block text-[10px] font-medium ${
-                        isCurrent
-                          ? "text-neutral-300"
-                          : q.difficulty === "Easy"
+                      className={`mt-1 inline-block text-[10px] font-medium ${isCurrent
+                        ? "text-neutral-300"
+                        : q.difficulty === "Easy"
                           ? "text-emerald-600"
                           : q.difficulty === "Medium"
-                          ? "text-amber-600"
-                          : "text-red-600"
-                      }`}
+                            ? "text-amber-600"
+                            : "text-red-600"
+                        }`}
                     >
                       {q.difficulty} • {q.topic}
                     </span>
@@ -176,9 +210,8 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
 
                   {q.isSolved && (
                     <CheckCircle2
-                      className={`h-4 w-4 shrink-0 ${
-                        isCurrent ? "text-emerald-400" : "text-emerald-600"
-                      }`}
+                      className={`h-4 w-4 shrink-0 ${isCurrent ? "text-emerald-400" : "text-emerald-600"
+                        }`}
                     />
                   )}
                 </div>
@@ -259,19 +292,17 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
                         <div
                           key={opt}
                           onClick={() => setUserAnswer(opt)}
-                          className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 text-xs transition ${
-                            isSelected
-                              ? "border-black bg-neutral-900 text-white font-semibold"
-                              : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400"
-                          }`}
+                          className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 text-xs transition ${isSelected
+                            ? "border-black bg-neutral-900 text-white font-semibold"
+                            : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400"
+                            }`}
                         >
                           <span>{opt}</span>
                           <span
-                            className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                              isSelected
-                                ? "border-white bg-white text-black"
-                                : "border-neutral-300"
-                            }`}
+                            className={`flex h-4 w-4 items-center justify-center rounded-full border ${isSelected
+                              ? "border-white bg-white text-black"
+                              : "border-neutral-300"
+                              }`}
                           >
                             {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-black" />}
                           </span>
@@ -298,11 +329,10 @@ export default function PracticeRunner({ skillSlug, skillTitle }) {
                 {/* Feedback */}
                 {feedback && (
                   <div
-                    className={`mt-4 rounded-xl border p-4 text-xs transition ${
-                      feedback.isCorrect
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                        : "border-red-200 bg-red-50 text-red-900"
-                    }`}
+                    className={`mt-4 rounded-xl border p-4 text-xs transition ${feedback.isCorrect
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                      : "border-red-200 bg-red-50 text-red-900"
+                      }`}
                   >
                     <div className="flex items-center gap-2 font-bold">
                       {feedback.isCorrect ? (

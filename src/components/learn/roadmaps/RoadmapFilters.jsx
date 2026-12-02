@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { getPublishedRoadmaps } from "@/data/learn/roadmaps.data";
 
 function FilterSelect({ value, onChange, options, className = "" }) {
   return (
@@ -38,16 +39,13 @@ export default function RoadmapFilters({
     { value: "Intermediate to Advanced", label: "Intermediate to Advanced" },
   ];
 
+  const categories = Array.from(
+    new Set(getPublishedRoadmaps().map((r) => r.category).filter(Boolean))
+  );
+
   const categoryOptions = [
     { value: "all", label: "All Categories" },
-    { value: "Web Development", label: "Web Development" },
-    { value: "Software Development", label: "Software Development" },
-    { value: "Artificial Intelligence", label: "Artificial Intelligence" },
-    { value: "Data Science", label: "Data Science" },
-    { value: "DevOps", label: "DevOps" },
-    { value: "Mobile Development", label: "Mobile Development" },
-    { value: "Cyber Security", label: "Cyber Security" },
-    { value: "Cloud Computing", label: "Cloud Computing" },
+    ...categories.map((cat) => ({ value: cat, label: cat })),
   ];
 
   const durationOptions = [

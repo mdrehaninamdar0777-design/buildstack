@@ -7,23 +7,22 @@ import {
   ShieldCheck,
   Smartphone,
   Gamepad2,
-  Infinity,
+  Infinity as InfinityIcon,
   Box,
   Palette,
   Cpu,
-  Monitor,
-  Server,
-  Database,
 } from "lucide-react";
+import { CONTENT_STATUS, getSkillsByDomain } from "./skills.data.js";
+import { getRoadmapsByCategory } from "./roadmaps.data.js";
 
-export const domains = [
+const rawDomains = [
+  // ── Published Domains (4) ─────────────────────────────────────────────────
   {
     id: "web-development",
     slug: "web-development",
     title: "Web Development",
-    description: "Build modern websites and web applications.",
-    technologies: 42,
-    roadmaps: 5,
+    status: CONTENT_STATUS.PUBLISHED,
+    description: "Build modern websites, APIs, and full-stack web applications.",
     difficulty: "Beginner to Advanced",
     duration: "6 – 12 Months",
     icon: Globe,
@@ -33,9 +32,8 @@ export const domains = [
     id: "software-development",
     slug: "software-development",
     title: "Software Development",
-    description: "Learn programming languages and tools.",
-    technologies: 38,
-    roadmaps: 4,
+    status: CONTENT_STATUS.PUBLISHED,
+    description: "Master core programming languages, DSA, and OOP foundations.",
     difficulty: "Beginner to Advanced",
     duration: "6 – 12 Months",
     icon: Code2,
@@ -45,9 +43,8 @@ export const domains = [
     id: "artificial-intelligence",
     slug: "artificial-intelligence",
     title: "Artificial Intelligence",
-    description: "Explore AI, ML and intelligent systems.",
-    technologies: 28,
-    roadmaps: 4,
+    status: CONTENT_STATUS.PUBLISHED,
+    description: "Explore AI, machine learning, deep learning, and generative AI.",
     difficulty: "Intermediate to Advanced",
     duration: "8 – 12 Months",
     icon: Brain,
@@ -57,21 +54,21 @@ export const domains = [
     id: "data-science",
     slug: "data-science",
     title: "Data Science",
-    description: "Analyze data and build insightful models.",
-    technologies: 25,
-    roadmaps: 3,
+    status: CONTENT_STATUS.PUBLISHED,
+    description: "Analyze data, apply statistics, and build predictive models.",
     difficulty: "Intermediate to Advanced",
     duration: "8 – 12 Months",
     icon: BarChart3,
     iconClassName: "bg-orange-500",
   },
+
+  // ── Draft / Deferred Domains (8 — hidden from public catalog) ─────────────
   {
     id: "cloud-computing",
     slug: "cloud-computing",
     title: "Cloud Computing",
+    status: CONTENT_STATUS.DRAFT,
     description: "Learn cloud platforms and infrastructure.",
-    technologies: 22,
-    roadmaps: 3,
     difficulty: "Beginner to Advanced",
     duration: "6 – 10 Months",
     icon: Cloud,
@@ -81,9 +78,8 @@ export const domains = [
     id: "cyber-security",
     slug: "cyber-security",
     title: "Cyber Security",
+    status: CONTENT_STATUS.DRAFT,
     description: "Protect systems and understand security.",
-    technologies: 19,
-    roadmaps: 3,
     difficulty: "Beginner to Advanced",
     duration: "6 – 10 Months",
     icon: ShieldCheck,
@@ -93,9 +89,8 @@ export const domains = [
     id: "mobile-development",
     slug: "mobile-development",
     title: "Mobile Development",
+    status: CONTENT_STATUS.DRAFT,
     description: "Build mobile apps for Android and iOS.",
-    technologies: 16,
-    roadmaps: 2,
     difficulty: "Beginner to Advanced",
     duration: "6 – 10 Months",
     icon: Smartphone,
@@ -105,9 +100,8 @@ export const domains = [
     id: "game-development",
     slug: "game-development",
     title: "Game Development",
+    status: CONTENT_STATUS.DRAFT,
     description: "Create interactive games and experiences.",
-    technologies: 15,
-    roadmaps: 2,
     difficulty: "Beginner to Advanced",
     duration: "6 – 12 Months",
     icon: Gamepad2,
@@ -117,21 +111,19 @@ export const domains = [
     id: "devops",
     slug: "devops",
     title: "DevOps",
+    status: CONTENT_STATUS.DRAFT,
     description: "Automate, deploy and monitor applications.",
-    technologies: 14,
-    roadmaps: 2,
     difficulty: "Intermediate to Advanced",
     duration: "6 – 10 Months",
-    icon: Infinity,
+    icon: InfinityIcon,
     iconClassName: "bg-blue-500",
   },
   {
     id: "blockchain",
     slug: "blockchain",
     title: "Blockchain",
+    status: CONTENT_STATUS.DRAFT,
     description: "Learn blockchain and decentralized apps.",
-    technologies: 12,
-    roadmaps: 2,
     difficulty: "Intermediate to Advanced",
     duration: "6 – 10 Months",
     icon: Box,
@@ -141,9 +133,8 @@ export const domains = [
     id: "ui-ux-design",
     slug: "ui-ux-design",
     title: "UI/UX Design",
+    status: CONTENT_STATUS.DRAFT,
     description: "Design beautiful and user-friendly interfaces.",
-    technologies: 18,
-    roadmaps: 2,
     difficulty: "Beginner to Advanced",
     duration: "4 – 8 Months",
     icon: Palette,
@@ -153,9 +144,8 @@ export const domains = [
     id: "computer-science",
     slug: "computer-science",
     title: "Computer Science",
+    status: CONTENT_STATUS.DRAFT,
     description: "Core CS concepts and fundamental theories.",
-    technologies: 20,
-    roadmaps: 4,
     difficulty: "Beginner to Advanced",
     duration: "8 – 12 Months",
     icon: Cpu,
@@ -163,117 +153,36 @@ export const domains = [
   },
 ];
 
-export const domainTechnologies = {
-  "web-development": [
-    {
-      id: "html",
-      name: "HTML",
-      category: "Frontend",
-      difficulty: "Beginner",
-    },
-    {
-      id: "css",
-      name: "CSS",
-      category: "Frontend",
-      difficulty: "Beginner",
-    },
-    {
-      id: "javascript",
-      name: "JavaScript",
-      category: "Frontend",
-      difficulty: "Beginner",
-    },
-    {
-      id: "react",
-      name: "React",
-      category: "Frontend",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "nextjs",
-      name: "Next.js",
-      category: "Frontend",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "typescript",
-      name: "TypeScript",
-      category: "Frontend",
-      difficulty: "Intermediate",
-    },
+// Counts are calculated dynamically from the unified skills and roadmaps catalogs.
+export const domains = rawDomains.map((domain) => ({
+  ...domain,
+  technologies: getSkillsByDomain(domain.slug).length,
+  roadmaps: getRoadmapsByCategory(domain.title).length,
+}));
 
-    {
-      id: "nodejs",
-      name: "Node.js",
-      category: "Backend",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "expressjs",
-      name: "Express.js",
-      category: "Backend",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "mongodb",
-      name: "MongoDB",
-      category: "Backend",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "sql",
-      name: "SQL",
-      category: "Backend",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "rest-apis",
-      name: "REST APIs",
-      category: "Backend",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "authentication",
-      name: "Authentication",
-      category: "Backend",
-      difficulty: "Intermediate",
-    },
+export function getPublishedDomains() {
+  return domains.filter((d) => d.status === CONTENT_STATUS.PUBLISHED);
+}
 
-    {
-      id: "mongodb-db",
-      name: "MongoDB",
-      category: "Database",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "mysql",
-      name: "MySQL",
-      category: "Database",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "postgresql",
-      name: "PostgreSQL",
-      category: "Database",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "firebase",
-      name: "Firebase",
-      category: "Database",
-      difficulty: "Intermediate",
-    },
-    {
-      id: "sqlite",
-      name: "SQLite",
-      category: "Database",
-      difficulty: "Beginner",
-    },
-    {
-      id: "redis",
-      name: "Redis",
-      category: "Database",
-      difficulty: "Intermediate",
-    },
-  ],
-};
+export function getDomainBySlug(slug, { includeDraft = false } = {}) {
+  const normalized = String(slug || "").trim().toLowerCase();
+  return domains.find(
+    (d) =>
+      d.slug === normalized &&
+      (includeDraft || d.status === CONTENT_STATUS.PUBLISHED)
+  );
+}
+
+/**
+ * Derives technology cards for a domain directly from the unified skills catalog.
+ */
+export function getDomainTechnologies(domainSlug, { includeDraft = false } = {}) {
+  return getSkillsByDomain(domainSlug, { includeDraft }).map((skill) => ({
+    id: skill.slug,
+    slug: skill.slug,
+    name: skill.name,
+    category: skill.domainSections?.[domainSlug] || skill.category,
+    difficulty: skill.level,
+    icon: skill.icon || skill.name,
+  }));
+}

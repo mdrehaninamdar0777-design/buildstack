@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ExternalLink,
   BookOpen,
@@ -7,31 +9,88 @@ import {
   Clock3,
   Bookmark,
   CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import { getResourcesBySkill } from "@/data/learn/resources.data";
-import { addBookmark } from "@/lib/api";
-import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { getBookmarks, addBookmark, removeBookmark } from "@/lib/api";
 
 export default function ResourceCatalogTab({ skillSlug, type = "documentation" }) {
+  const { user } = useAuth();
+  const router = useRouter();
   const resources = getResourcesBySkill(skillSlug, type);
   const [savedIds, setSavedIds] = useState(new Set());
+  const [busyId, setBusyId] = useState(null);
 
-  const handleBookmarkResource = async (resource) => {
-    try {
-      const bookmarkId = `resource-${resource.id}`;
-      const res = await addBookmark({
-        id: bookmarkId,
-        type: "resource",
-        title: resource.title,
-        category: resource.source,
-        level: resource.difficulty,
-        href: resource.url,
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    getBookmarks()
+      .then((res) => {
+        if (!active || !res?.success) return;
+        const bookmarkedResourceIds = new Set();
+        for (const b of res.bookmarks || []) {
+          if (b.type === "resource" && typeof b.id === "string" && b.id.startsWith("resource-")) {
+            bookmarkedResourceIds.add(b.id.replace(/^resource-/, ""));
+          }
+        }
+        setSavedIds(bookmarkedResourceIds);
+      })
+      .catch((err) => {
+        console.error("[ResourceCatalogTab] Error loading bookmarks:", err);
       });
-      if (res?.success) {
-        setSavedIds((prev) => new Set([...prev, resource.id]));
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const handleToggleBookmark = async (resource) => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    if (busyId === resource.id) return;
+
+    const bookmarkId = `resource-${resource.id}`;
+    const isCurrentlySaved = savedIds.has(resource.id);
+
+    setBusyId(resource.id);
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      if (isCurrentlySaved) {
+        next.delete(resource.id);
+      } else {
+        next.add(resource.id);
+      }
+      return next;
+    });
+
+    try {
+      if (isCurrentlySaved) {
+        await removeBookmark(bookmarkId);
+      } else {
+        await addBookmark({
+          id: bookmarkId,
+          type: "resource",
+          title: resource.title,
+          category: resource.source,
+          level: resource.difficulty,
+          href: resource.url,
+        });
       }
     } catch (err) {
-      console.error("[ResourceCatalogTab] Error saving bookmark:", err);
+      console.error("[ResourceCatalogTab] Error toggling bookmark:", err);
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        if (isCurrentlySaved) {
+          next.add(resource.id);
+        } else {
+          next.delete(resource.id);
+        }
+        return next;
+      });
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -62,6 +121,7 @@ export default function ResourceCatalogTab({ skillSlug, type = "documentation" }
       <div className="grid gap-4 sm:grid-cols-2">
         {resources.map((resource) => {
           const isSaved = savedIds.has(resource.id);
+          const isBusy = busyId === resource.id;
           return (
             <div
               key={resource.id}
@@ -85,12 +145,14 @@ export default function ResourceCatalogTab({ skillSlug, type = "documentation" }
                 {resource.description}
               </p>
 
-              <div className="mt-4 flex items-center gap-1.5 text-xs text-neutral-400">
-                <Clock3 className="h-3.5 w-3.5" />
-                <span>Estimated duration: {resource.duration}</span>
-              </div>
+              {resource.duration && (
+                <div className="mt-4 flex items-center gap-1.5 text-xs text-neutral-400">
+                  <Clock3 className="h-3.5 w-3.5" />
+                  <span>Estimated duration: {resource.duration}</span>
+                </div>
+              )}
 
-              <div className="mt-5 flex items-center gap-2 pt-3 border-t border-neutral-100">
+              <div className="mt-auto flex items-center gap-2 border-t border-neutral-100 pt-4">
                 <a
                   href={resource.url}
                   target="_blank"
@@ -112,15 +174,20 @@ export default function ResourceCatalogTab({ skillSlug, type = "documentation" }
 
                 <button
                   type="button"
-                  onClick={() => handleBookmarkResource(resource)}
+                  onClick={() => handleToggleBookmark(resource)}
+                  disabled={isBusy}
+                  aria-pressed={isSaved}
+                  aria-label={isSaved ? `Remove ${resource.title} bookmark` : `Bookmark ${resource.title}`}
                   title={isSaved ? "Saved to Bookmarks" : "Bookmark this resource"}
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:opacity-60 ${
                     isSaved
                       ? "border-emerald-200 bg-emerald-50 text-emerald-600"
                       : "border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900"
                   }`}
                 >
-                  {isSaved ? (
+                  {isBusy ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : isSaved ? (
                     <CheckCircle2 className="h-4 w-4" />
                   ) : (
                     <Bookmark className="h-4 w-4" />
