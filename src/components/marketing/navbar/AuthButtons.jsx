@@ -6,7 +6,20 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export default function AuthButtons({ variant = "desktop", className }) {
   const isCompact = variant === "compact";
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className={cn("flex items-center gap-3", className)} aria-hidden="true">
+        <div
+          className={cn(
+            "h-11 animate-pulse rounded-lg bg-neutral-100",
+            isCompact ? "w-24" : "w-[120px]"
+          )}
+        />
+      </div>
+    );
+  }
 
   if (user) {
     return (

@@ -42,7 +42,7 @@ export default function SkillResourceTabs({
   counts,
 }) {
   return (
-    <div className="flex overflow-x-auto border-b border-neutral-100 bg-neutral-50/50 p-2 sm:p-3 gap-1.5 sm:gap-2">
+    <div className="flex max-w-full overflow-x-auto border-b border-neutral-100 bg-neutral-50/50 p-2 sm:p-3 gap-1.5 sm:gap-2">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const active = activeTab === tab.id;

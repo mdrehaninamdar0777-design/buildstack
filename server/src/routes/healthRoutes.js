@@ -1,16 +1,21 @@
 import { Router } from "express";
+import mongoose from "mongoose";
 
 const router = Router();
 
 /**
  * @route   GET /api/health
- * @desc    Health check endpoint returning minimal, secure status
+ * @desc    Health and MongoDB readiness check returning minimal, non-sensitive status
  * @access  Public
  */
 router.get("/health", (req, res) => {
-  res.status(200).json({
-    status: "ok",
-    message: "BuildStack API is running",
+  const isDbReady = mongoose.connection.readyState === 1;
+  const statusCode = isDbReady ? 200 : 503;
+
+  return res.status(statusCode).json({
+    status: isDbReady ? "ok" : "degraded",
+    message: isDbReady ? "BuildStack API is running" : "Database unavailable",
+    database: isDbReady ? "connected" : "disconnected",
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.floor(process.uptime()),
   });

@@ -1,4 +1,11 @@
-import { testimonials } from "./testimonials.data";
+import { Map, BookOpen, Brain } from "lucide-react";
+import { curriculumHighlights } from "./testimonials.data";
+
+const icons = {
+  1: Map,
+  2: BookOpen,
+  3: Brain,
+};
 
 export default function Testimonials() {
   return (
@@ -7,87 +14,55 @@ export default function Testimonials() {
 
         {/* Section Heading */}
         <div className="mb-12 text-center">
-
           <p className="text-sm font-medium uppercase tracking-wide text-neutral-500">
-            Loved by Developers
+            Inside BuildStack
           </p>
 
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-neutral-900 lg:text-4xl">
-            Developers Are Building Better With BuildStack
+            Everything Structured for Consistent Progress
           </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-neutral-600">
-            See how developers are using BuildStack to learn consistently,
-            track their progress, and build real skills.
+            Explore a unified curriculum connecting domains, roadmaps, curated resources,
+            study notes, quizzes, and practice challenges.
           </p>
-
         </div>
 
-        {/* Testimonials */}
+        {/* Highlights Grid */}
         <div className="grid gap-6 md:grid-cols-3">
-
-          {testimonials.map((testimonial) => (
-            <article
-              key={testimonial.id}
-              className="rounded-2xl border border-neutral-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-lg"
-            >
-
-              {/* User */}
-              <div className="flex items-center gap-4">
-
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-100">
-
-                  {testimonial.image ? (
-                    <img
-                      src={testimonial.image}
-                      alt={testimonial.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-sm font-semibold text-neutral-700">
-                      {testimonial.name.charAt(0)}
-                    </span>
-                  )}
-
+          {curriculumHighlights.map((item) => {
+            const Icon = icons[item.id] || BookOpen;
+            return (
+              <article
+                key={item.id}
+                className="rounded-2xl border border-neutral-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-lg"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-900">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-700">
+                    {item.badge}
+                  </span>
                 </div>
 
-                <div>
-                  <h3 className="font-semibold text-neutral-900">
-                    {testimonial.name}
-                  </h3>
+                <h3 className="mt-5 text-lg font-bold text-neutral-900">
+                  {item.title}
+                </h3>
 
-                  <p className="mt-1 text-sm text-neutral-500">
-                    {testimonial.role}
-                  </p>
-                </div>
+                <p className="mt-1 text-xs font-semibold text-neutral-500">
+                  {item.subtitle}
+                </p>
 
-              </div>
-
-              {/* Rating */}
-              <div className="mt-5 flex items-center gap-1">
-                {Array.from({ length: testimonial.rating }).map(
-                  (_, index) => (
-                    <span
-                      key={index}
-                      className="text-sm text-yellow-500"
-                    >
-                      ★
-                    </span>
-                  )
-                )}
-              </div>
-
-              {/* Message */}
-              <p className="mt-5 text-[15px] leading-7 text-neutral-600">
-                “{testimonial.message}”
-              </p>
-
-            </article>
-          ))}
-
+                <p className="mt-4 text-sm leading-6 text-neutral-600">
+                  {item.description}
+                </p>
+              </article>
+            );
+          })}
         </div>
 
       </div>
     </section>
   );
-} 
+}

@@ -41,7 +41,7 @@ export default function ProfileDropdown({ onClose }) {
   const avatarSrc = !avatarError && (photoURL || user?.photoURL);
 
   return (
-    <div className="absolute right-0 top-14 z-50 w-72 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-lg">
+    <div className="absolute right-0 top-14 z-50 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-lg">
       {/* User */}
       <div className="flex items-center gap-3 border-b border-neutral-200 p-5">
         {avatarSrc ? (

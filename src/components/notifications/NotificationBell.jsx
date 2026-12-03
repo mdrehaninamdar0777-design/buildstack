@@ -24,7 +24,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function NotificationBell() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -33,11 +33,13 @@ export default function NotificationBell() {
   const dropdownRef = useRef(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (authLoading || !user) return;
     let active = true;
+    let retryTimer = null;
+    const controller = new AbortController();
 
-    const load = () => {
-      getNotifications()
+    const load = (allowRetry = false) => {
+      getNotifications(null, { signal: controller.signal })
         .then((res) => {
           if (active && res?.success) {
             setNotifications(res.notifications || []);
@@ -45,18 +47,31 @@ export default function NotificationBell() {
           }
         })
         .catch((err) => {
-          console.error("[NotificationBell] Error fetching notifications:", err);
+          if (!active || err?.name === "AbortError" || err?.isAuthError) {
+            return;
+          }
+          if (allowRetry && err?.isNetworkError) {
+            retryTimer = setTimeout(() => {
+              if (active && !controller.signal.aborted) {
+                load(false);
+              }
+            }, 1200);
+            return;
+          }
+          console.warn("[NotificationBell] Unable to refresh notifications:", err?.message || err);
         });
     };
 
-    load();
-    const interval = setInterval(load, 30000);
+    load(true);
+    const interval = setInterval(() => load(false), 30000);
 
     return () => {
       active = false;
+      if (retryTimer) clearTimeout(retryTimer);
+      controller.abort();
       clearInterval(interval);
     };
-  }, [user]);
+  }, [authLoading, user]);
 
   // Click outside listener
   useEffect(() => {
@@ -160,7 +175,7 @@ export default function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 sm:w-96 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl">
+        <div className="fixed left-4 right-4 top-[5.25rem] z-50 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-neutral-100 p-4">
             <div className="flex items-center gap-2">

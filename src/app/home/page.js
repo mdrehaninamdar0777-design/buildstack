@@ -15,7 +15,7 @@ export default function HomePage() {
             <main className="min-h-screen bg-white">
                 <AppNavbar />
 
-            <div className="mx-auto max-w-[1400px] px-6 py-8 lg:px-10">
+            <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
 
                 {/* Home page content */}
                 {/* Welcome */}
@@ -27,13 +27,13 @@ export default function HomePage() {
                 </div>
 
                 {/* Goal + Roadmaps */}
-                <div className="mt-5 grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+                <div className="mt-5 grid gap-5 xl:grid-cols-[0.85fr_1.15fr]">
                     <TodaysGoal />
                     <RecommendedRoadmaps />
                 </div>
 
                 {/* Skills + Last Session */}
-                <div className="mt-5 grid gap-5 lg:grid-cols-2">
+                <div className="mt-5 grid gap-5 xl:grid-cols-2">
                     <RecommendedSkills />
                     <ContinueLastSession />
                 </div>

@@ -8,6 +8,19 @@ import { BuildStackLogo } from "@/components/shared";
 import { useAuth } from "@/contexts/AuthContext";
 import { syncUserWithBackend } from "@/lib/api";
 
+const EXPECTED_LOGIN_ERROR_CODES = new Set([
+  "auth/invalid-credential",
+  "auth/user-not-found",
+  "auth/wrong-password",
+  "auth/invalid-email",
+  "auth/user-disabled",
+  "auth/too-many-requests",
+  "auth/popup-blocked",
+  "auth/popup-closed-by-user",
+  "auth/cancelled-popup-request",
+  "auth/account-exists-with-different-credential",
+]);
+
 function formatAuthError(err) {
   if (!err) return "An unexpected error occurred. Please try again.";
   const code = err.code || "";
@@ -49,6 +62,7 @@ export default function LoginForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading || socialLoading) return;
     if (!email.trim() || !password) {
       setError("Please fill in both your email address and password.");
       return;
@@ -72,7 +86,7 @@ export default function LoginForm() {
         console.error("[LoginForm] Backend sync failed:", syncErr);
         setError(
           syncErr.message ||
-            "Authentication succeeded, but failed to synchronize your profile with the server. Please try again."
+          "Authentication succeeded, but failed to synchronize your profile with the server. Please try again."
         );
         setIsLoading(false);
         return;
@@ -80,13 +94,16 @@ export default function LoginForm() {
 
       router.push("/home");
     } catch (err) {
-      console.error("[LoginForm] Login failed:", err);
+      if (!EXPECTED_LOGIN_ERROR_CODES.has(err?.code)) {
+        console.error("[LoginForm] Login failed:", err);
+      }
       setError(formatAuthError(err));
       setIsLoading(false);
     }
   };
 
   const handleGoogleLogin = async () => {
+    if (isLoading || socialLoading) return;
     setError("");
     setSuccess("");
     setSocialLoading("google");
@@ -104,7 +121,7 @@ export default function LoginForm() {
         console.error("[LoginForm] Backend sync failed after Google auth:", syncErr);
         setError(
           syncErr.message ||
-            "Google sign-in succeeded, but server synchronization failed. Please try again."
+          "Google sign-in succeeded, but server synchronization failed. Please try again."
         );
         setSocialLoading(null);
         return;
@@ -141,7 +158,7 @@ export default function LoginForm() {
         console.error("[LoginForm] Backend sync failed after GitHub auth:", syncErr);
         setError(
           syncErr.message ||
-            "GitHub sign-in succeeded, but server synchronization failed. Please try again."
+          "GitHub sign-in succeeded, but server synchronization failed. Please try again."
         );
         setSocialLoading(null);
         return;
@@ -187,7 +204,7 @@ export default function LoginForm() {
   return (
     <div className="w-full max-w-[460px]">
       <div className="rounded-2xl border border-neutral-200 bg-white p-7 shadow-sm sm:p-8">
-        
+
         {/* Logo */}
         <div className="flex justify-center">
           <BuildStackLogo href="/" size={32} />

@@ -22,15 +22,15 @@ export default function SkillNavigation({ skill }) {
       {prevSkill ? (
         <Link
           href={`/learn/skills/${prevSkill.slug}`}
-          className="flex items-center justify-between rounded-2xl border border-neutral-200 bg-white px-5 py-5 transition hover:border-neutral-300"
+          className="flex min-w-0 items-center justify-between rounded-2xl border border-neutral-200 bg-white px-4 py-4 transition hover:border-neutral-300 sm:px-5 sm:py-5"
         >
-          <div className="flex items-center gap-3">
-            <ArrowLeft className="h-5 w-5" />
+          <div className="flex min-w-0 items-center gap-3">
+            <ArrowLeft className="h-5 w-5 shrink-0" />
 
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-neutral-500">Previous</p>
 
-              <p className="mt-1 font-semibold text-neutral-900">
+              <p className="mt-1 truncate font-semibold text-neutral-900">
                 {prevSkill.name}
               </p>
             </div>
@@ -43,19 +43,19 @@ export default function SkillNavigation({ skill }) {
       {nextSkill && (
         <Link
           href={`/learn/skills/${nextSkill.slug}`}
-          className="flex items-center justify-between rounded-2xl border border-neutral-200 bg-white px-5 py-5 transition hover:border-neutral-300"
+          className="flex min-w-0 items-center justify-between rounded-2xl border border-neutral-200 bg-white px-4 py-4 transition hover:border-neutral-300 sm:px-5 sm:py-5"
         >
-          <div className="ml-auto text-right">
+          <div className="ml-auto min-w-0 text-right">
             <div className="flex items-center justify-end gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-neutral-500">Next</p>
 
-                <p className="mt-1 font-semibold text-neutral-900">
+                <p className="mt-1 truncate font-semibold text-neutral-900">
                   {nextSkill.name}
                 </p>
               </div>
 
-              <ArrowRight className="h-5 w-5" />
+              <ArrowRight className="h-5 w-5 shrink-0" />
             </div>
           </div>
         </Link>

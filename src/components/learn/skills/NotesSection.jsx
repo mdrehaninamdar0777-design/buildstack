@@ -35,9 +35,8 @@ export default function NotesSection({ notes = [] }) {
 
               <p className="mt-1 text-sm text-neutral-500">
                 {hasNotes
-                  ? `${notes.length} foundational study ${
-                      notes.length === 1 ? "topic" : "topics"
-                    } covering core concepts, examples, and pitfalls.`
+                  ? `${notes.length} foundational study ${notes.length === 1 ? "topic" : "topics"
+                  } covering core concepts, examples, and pitfalls.`
                   : "Curated study notes for this skill are coming soon."}
               </p>
             </div>
@@ -85,9 +84,8 @@ export default function NotesSection({ notes = [] }) {
                   </div>
 
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
+                    className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
@@ -126,7 +124,7 @@ export default function NotesSection({ notes = [] }) {
 
                     {/* Syntax / Formulas */}
                     {topic.syntaxOrFormulas?.code && (
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <h5 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500">
                             <Code2 className="h-3.5 w-3.5" />
@@ -146,7 +144,7 @@ export default function NotesSection({ notes = [] }) {
 
                     {/* Practical Example */}
                     {topic.example?.code && (
-                      <div className="rounded-xl border border-neutral-200 bg-neutral-50/60 p-4">
+                      <div className="min-w-0 rounded-xl border border-neutral-200 bg-neutral-50/60 p-4">
                         <div className="flex items-center justify-between gap-2">
                           <h5 className="text-xs font-bold text-neutral-900 sm:text-sm">
                             Example: {topic.example.title}

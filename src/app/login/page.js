@@ -17,6 +17,7 @@ export default function LoginPage() {
           </section>
         </main>
 
+
         <Footer />
       </div>
     </PublicRoute>

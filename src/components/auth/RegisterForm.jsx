@@ -15,12 +15,23 @@ import { BuildStackLogo } from "@/components/shared";
 import { useAuth } from "@/contexts/AuthContext";
 import { syncUserWithBackend } from "@/lib/api";
 
+const EXPECTED_REGISTER_ERROR_CODES = new Set([
+  "auth/email-already-in-use",
+  "auth/invalid-email",
+  "auth/weak-password",
+  "auth/operation-not-allowed",
+  "auth/popup-blocked",
+  "auth/popup-closed-by-user",
+  "auth/cancelled-popup-request",
+  "auth/account-exists-with-different-credential",
+]);
+
 function formatAuthError(err) {
   if (!err) return "An unexpected error occurred. Please try again.";
   const code = err.code || "";
   switch (code) {
     case "auth/email-already-in-use":
-      return "An account with this email address already exists. Please log in instead.";
+      return "Unable to create an account with this email address. If you already have an account, please log in instead.";
     case "auth/invalid-email":
       return "Please enter a valid email address.";
     case "auth/operation-not-allowed":
@@ -74,6 +85,7 @@ export default function RegisterForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading || socialLoading) return;
     if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
       setError("Please fill in all required fields.");
       return;
@@ -115,13 +127,16 @@ export default function RegisterForm() {
       // 3. Navigate only after successful synchronization
       router.push("/home");
     } catch (err) {
-      console.error("[RegisterForm] Registration error:", err);
+      if (!EXPECTED_REGISTER_ERROR_CODES.has(err?.code)) {
+        console.error("[RegisterForm] Registration error:", err);
+      }
       setError(formatAuthError(err));
       setIsLoading(false);
     }
   };
 
   const handleGoogleSignup = async () => {
+    if (isLoading || socialLoading) return;
     setError("");
     setSocialLoading("google");
 

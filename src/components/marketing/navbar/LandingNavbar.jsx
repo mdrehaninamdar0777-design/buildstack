@@ -7,22 +7,22 @@ import MobileMenu from "./MobileMenu";
 export default function LandingNavbar() {
   return (
     <header className="sticky top-0 z-50 w-full bg-white px-4 py-3 md:px-6 lg:px-8">
-      <div className="relative mx-auto flex h-[76px] w-full max-w-[1280px] items-center justify-between rounded-2xl border border-neutral-200 bg-white px-4 md:px-6 shadow-xs">
-        <div className="flex shrink-0 items-center gap-5 lg:gap-12">
+      <div className="relative mx-auto flex h-[76px] w-full max-w-[1280px] items-center justify-between gap-2 rounded-2xl border border-neutral-200 bg-white px-3 sm:px-4 md:px-6 shadow-xs">
+        <div className="flex min-w-0 shrink-0 items-center gap-3 sm:gap-5 lg:gap-12">
           <BuildStackLogo href="/" size={28} />
           <NavLinks className="hidden md:flex" />
         </div>
 
-        <div className="hidden flex-1 items-center justify-center px-6 xl:px-8 lg:flex">
+        <div className="hidden flex-1 items-center justify-center px-6 xl:px-8 xl:flex">
           <SearchBar />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:gap-4">
-          <MobileSearchTrigger className="lg:hidden" />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3 md:gap-4">
+          <MobileSearchTrigger className="xl:hidden" />
           <ThemeToggle className="h-10 w-10 rounded-full sm:rounded-xl" />
 
-          <AuthButtons variant="desktop" className="hidden lg:flex" />
-          <AuthButtons variant="compact" className="hidden sm:flex lg:hidden" />
+          <AuthButtons variant="desktop" className="hidden xl:flex" />
+          <AuthButtons variant="compact" className="hidden sm:flex xl:hidden" />
 
           <MobileMenu />
         </div>

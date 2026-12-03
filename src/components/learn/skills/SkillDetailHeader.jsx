@@ -79,12 +79,12 @@ export default function SkillDetailHeader({ skill, onResumeLearning }) {
   };
 
   return (
-    <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs lg:p-8">
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div>
-          <div className="flex items-start gap-5">
+    <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs sm:p-6 lg:p-8">
+      <div className="grid gap-6 sm:gap-8 xl:grid-cols-[1fr_320px]">
+        <div className="min-w-0">
+          <div className="flex items-start gap-4 sm:gap-5">
             {/* Tech Logo */}
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-neutral-50 border border-neutral-200 shadow-2xs p-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 p-3 shadow-2xs sm:h-24 sm:w-24 sm:p-4">
               <TechIcon name={skill.name} className="h-full w-full" />
             </div>
 
@@ -134,7 +134,7 @@ export default function SkillDetailHeader({ skill, onResumeLearning }) {
         </div>
 
         {/* Progress box */}
-        <div className="flex flex-col justify-between rounded-xl bg-neutral-50/50 p-5 border border-neutral-100 lg:bg-transparent lg:p-0 lg:border-0">
+        <div className="flex min-w-0 flex-col justify-between rounded-xl border border-neutral-100 bg-neutral-50/50 p-4 sm:p-5 xl:border-0 xl:bg-transparent xl:p-0">
           <div>
             <p className="text-xs font-medium text-neutral-500">
               Your Progress
@@ -173,8 +173,8 @@ export default function SkillDetailHeader({ skill, onResumeLearning }) {
               disabled={bookmarkBusy}
               aria-pressed={isBookmarked}
               className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition disabled:opacity-60 ${isBookmarked
-                  ? "border-neutral-900 bg-neutral-900 text-white hover:bg-neutral-800"
-                  : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50"
+                ? "border-neutral-900 bg-neutral-900 text-white hover:bg-neutral-800"
+                : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50"
                 }`}
             >
               {bookmarkBusy ? (
@@ -198,9 +198,9 @@ function Stat({ icon: Icon, label, value }) {
         <Icon className="h-4 w-4 text-neutral-700" />
       </div>
 
-      <div>
+      <div className="min-w-0">
         <p className="text-[11px] font-medium text-neutral-400">{label}</p>
-        <p className="text-xs font-semibold text-neutral-900 sm:text-sm">{value}</p>
+        <p className="truncate text-xs font-semibold text-neutral-900 sm:text-sm">{value}</p>
       </div>
     </div>
   );

@@ -55,13 +55,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(currentFil
   const serverDir = path.resolve(path.dirname(currentFile), "../..");
   dotenv.config({ path: path.join(serverDir, ".env") });
 
-  const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  const uri = process.env.MONGODB_URI || process.env.MONGO_URI;
   if (!uri) {
-    console.error("[seedAssessments] MONGO_URI is not configured in server/.env");
+    console.error("[seedAssessments] MONGODB_URI is not configured in server/.env");
     process.exit(1);
   }
 
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, { dbName: "buildstack" });
   const quizResult = await seedQuizzes();
   const practiceResult = await seedPracticeQuestions();
   console.log(

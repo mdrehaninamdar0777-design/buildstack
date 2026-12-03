@@ -60,7 +60,11 @@ export function AuthProvider({ children }) {
         setLoading(false);
       },
       (authError) => {
-        console.error("[AuthContext] onAuthStateChanged error:", authError.code);
+        if (authError?.code === "auth/network-request-failed") {
+          console.warn("[AuthContext] Transient Firebase network error during auth state check.");
+        } else {
+          console.error("[AuthContext] onAuthStateChanged error:", authError.code);
+        }
         setError(authError);
         setLoading(false);
       }
@@ -192,6 +196,19 @@ export function AuthProvider({ children }) {
       try {
         return await auth.currentUser.getIdToken(forceRefresh);
       } catch (err) {
+        if (err?.code === "auth/network-request-failed") {
+          await new Promise((resolve) => setTimeout(resolve, 800));
+          if (!auth.currentUser) return null;
+          try {
+            return await auth.currentUser.getIdToken(forceRefresh);
+          } catch (retryErr) {
+            console.warn(
+              "[AuthContext] Transient network error retrieving ID token:",
+              retryErr?.code || retryErr?.message
+            );
+            return null;
+          }
+        }
         console.error("[AuthContext] Failed to get ID token:", err.code);
         return null;
       }

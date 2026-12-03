@@ -85,7 +85,7 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex h-20 max-w-[1400px] items-center px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-20 max-w-[1400px] items-center px-3 sm:px-6 xl:px-10">
 
           {/* Mobile hamburger */}
           <button
@@ -119,8 +119,8 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
             <Link
               href="/home"
               className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${isActive("/home")
-                  ? "bg-neutral-900 text-white"
-                  : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                ? "bg-neutral-900 text-white"
+                : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
                 }`}
             >
               Home
@@ -129,8 +129,8 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
             <Link
               href="/learn"
               className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${isActive("/learn")
-                  ? "bg-neutral-900 text-white"
-                  : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                ? "bg-neutral-900 text-white"
+                : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
                 }`}
             >
               Learn
@@ -139,20 +139,20 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
             <Link
               href="/dashboard"
               className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${isActive("/dashboard")
-                  ? "bg-neutral-900 text-white"
-                  : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                ? "bg-neutral-900 text-white"
+                : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
                 }`}
             >
               Dashboard
             </Link>
           </nav>
 
-          {/* Search bar */}
+          {/* Search bar (desktop xl+) */}
           <form
             onSubmit={handleSearchSubmit}
-            className="ml-auto hidden items-center md:flex"
+            className="ml-auto hidden items-center xl:flex"
           >
-            <div className="flex h-11 w-64 items-center rounded-xl border border-neutral-200 bg-white px-3.5 transition focus-within:border-neutral-400 lg:w-80">
+            <div className="flex h-11 w-72 items-center rounded-xl border border-neutral-200 bg-white px-3.5 transition focus-within:border-neutral-400 2xl:w-80">
               <Search className="mr-2.5 h-4 w-4 shrink-0 text-neutral-400" />
               <input
                 type="text"
@@ -165,10 +165,18 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
           </form>
 
           {/* Right Header Controls */}
-          <div className="ml-auto md:ml-4 flex items-center gap-2 sm:gap-4">
+          <div className="ml-auto xl:ml-4 flex shrink-0 items-center gap-1.5 sm:gap-3 xl:gap-4">
+            {/* Compact Search Link (sm to <xl) */}
+            <Link
+              href="/search"
+              aria-label="Search"
+              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-900 sm:flex sm:h-10 sm:w-10 xl:hidden"
+            >
+              <Search className="h-4 w-4" />
+            </Link>
 
             {/* Streak Pill */}
-            <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-semibold text-neutral-800">
+            <div className="hidden sm:flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-semibold text-neutral-800">
               <Flame className="h-4 w-4 fill-orange-500 text-orange-500" />
               <span>{streakDays}</span>
             </div>
@@ -203,18 +211,18 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
                       {userInitial}
                     </div>
                   )}
-                  <span className="hidden text-sm font-semibold text-neutral-900 lg:block">
+                  <span className="hidden text-sm font-semibold text-neutral-900 xl:block">
                     {displayName}
                   </span>
                   <ChevronDown
-                    className={`hidden h-4 w-4 text-neutral-400 transition-transform lg:block ${profileDropdownOpen ? "rotate-180" : ""
+                    className={`hidden h-4 w-4 text-neutral-400 transition-transform xl:block ${profileDropdownOpen ? "rotate-180" : ""
                       }`}
                   />
                 </button>
 
                 {/* Dropdown Menu */}
                 {profileDropdownOpen && (
-                  <div className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2 shadow-xl">
+                  <div className="absolute right-0 top-full z-50 mt-2 w-[min(16rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2 shadow-xl">
                     <div className="border-b border-neutral-100 p-3">
                       <p className="font-bold text-neutral-900 truncate">{fullName}</p>
                       <p className="truncate text-xs text-neutral-500">
@@ -336,8 +344,8 @@ export default function AppNavbar({ onToggleMobileSidebar }) {
                     href={href}
                     onClick={() => setMobileNavOpen(false)}
                     className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${active
-                        ? "bg-neutral-900 text-white"
-                        : "text-neutral-700 hover:bg-neutral-100"
+                      ? "bg-neutral-900 text-white"
+                      : "text-neutral-700 hover:bg-neutral-100"
                       }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" />

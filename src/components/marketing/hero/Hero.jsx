@@ -1,13 +1,11 @@
 import { Button } from "@/components/ui";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { Star } from "lucide-react";
-import Image from "next/image";
+import { BookOpen, Layers, Map, CheckCircle2 } from "lucide-react";
 
 import {
   heroContent,
   heroButtons,
-  heroStats,
-  heroAvatars,
+  heroHighlights,
 } from "./hero.data";
 
 export default function Hero() {
@@ -16,17 +14,11 @@ export default function Hero() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
 
         {/* Left Content */}
-        <div className="max-w-xl">
+        <div className="min-w-0 max-w-xl">
 
-          {/* Social Proof Badge */}
+          {/* Catalog Summary Badge */}
           <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3.5 py-1.5 text-xs font-semibold text-neutral-800 shadow-sm">
-            <span className="flex text-amber-500">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            </span>
+            <Layers className="h-3.5 w-3.5 text-neutral-700" />
             <span>{heroContent.badge}</span>
           </div>
 
@@ -55,32 +47,26 @@ export default function Hero() {
             </Button>
           </div>
 
-          {/* Social Proof */}
+          {/* Verified Curriculum Summary */}
           <div className="mt-10 flex items-center gap-4">
-            <div className="flex -space-x-2.5">
-              {heroAvatars.map((avatar) => (
-                <div
-                  key={avatar.id}
-                  className="relative h-10 w-10 overflow-hidden rounded-full border-2 border-white shadow-sm"
-                >
-                  <Image
-                    src={avatar.image}
-                    alt="Developer Avatar"
-                    fill
-                    sizes="40px"
-                    className="object-cover"
-                    unoptimized
-                  />
-                </div>
-              ))}
+            <div className="flex shrink-0 -space-x-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-neutral-900 text-white shadow-sm">
+                <Map className="h-4 w-4" />
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-neutral-100 text-neutral-800 shadow-sm">
+                <BookOpen className="h-4 w-4" />
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-neutral-100 text-neutral-800 shadow-sm">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
             </div>
 
-            <div className="text-xs sm:text-sm">
+            <div className="min-w-0 text-xs sm:text-sm">
               <p className="font-semibold text-neutral-900">
-                Join {(heroStats.developers / 1000).toFixed(0)}K+ developers
+                {heroHighlights.title}
               </p>
               <p className="text-neutral-500">
-                who are learning and growing together.
+                {heroHighlights.subtitle}
               </p>
             </div>
           </div>
@@ -89,6 +75,11 @@ export default function Hero() {
 
         {/* Right Content */}
         <div className="min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50/50 p-3 sm:p-4 lg:p-4.5 xl:p-6 shadow-sm">
+          <div className="mb-3 flex items-center justify-between px-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+              Sample Workspace Preview
+            </span>
+          </div>
           <DashboardLayout mode="preview" />
         </div>
 

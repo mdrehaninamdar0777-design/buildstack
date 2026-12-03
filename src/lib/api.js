@@ -14,8 +14,12 @@
 
 import { auth } from "./firebase";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL?.trim() || "";
+
+export const API_BASE_URL = RAW_API_URL || (IS_PRODUCTION ? "" : "http://localhost:5000");
+
+export const DEFAULT_REQUEST_TIMEOUT_MS = 45000;
 
 /**
  * Obtain a fresh Firebase ID token directly from the in-memory Firebase auth state.
@@ -32,6 +36,24 @@ export async function getAuthToken(forceRefresh = false) {
     if (!auth.currentUser) return null;
     return await auth.currentUser.getIdToken(forceRefresh);
   } catch (err) {
+    if (err?.code === "auth/network-request-failed") {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      if (!auth.currentUser) return null;
+      try {
+        return await auth.currentUser.getIdToken(forceRefresh);
+      } catch (retryErr) {
+        console.warn(
+          "[API] Transient Firebase network error retrieving ID token:",
+          retryErr?.code || retryErr?.message
+        );
+        const netErr = new Error(
+          "Temporary network error verifying your session. Please check your connection and try again."
+        );
+        netErr.isNetworkError = true;
+        netErr.code = retryErr?.code || "auth/network-request-failed";
+        throw netErr;
+      }
+    }
     console.error("[API] Failed to retrieve Firebase ID token:", err);
     return null;
   }
@@ -54,13 +76,25 @@ export async function apiFetch(endpoint, options = {}) {
     token: explicitToken,
     headers = {},
     body,
+    timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
+    signal: callerSignal,
     ...fetchOptions
   } = options;
 
-  const url =
-    endpoint.startsWith("http://") || endpoint.startsWith("https://")
-      ? endpoint
-      : `${API_BASE_URL.replace(/\/+$/, "")}/${endpoint.replace(/^\/+/, "")}`;
+  const isAbsoluteUrl =
+    endpoint.startsWith("http://") || endpoint.startsWith("https://");
+
+  if (!isAbsoluteUrl && !API_BASE_URL) {
+    const configErr = new Error(
+      "Backend API URL is not configured. Set NEXT_PUBLIC_API_URL in your deployment environment."
+    );
+    configErr.isConfigError = true;
+    throw configErr;
+  }
+
+  const url = isAbsoluteUrl
+    ? endpoint
+    : `${API_BASE_URL.replace(/\/+$/, "")}/${endpoint.replace(/^\/+/, "")}`;
 
   const requestHeaders = {
     ...headers,
@@ -96,13 +130,51 @@ export async function apiFetch(endpoint, options = {}) {
   }
 
   const executeFetch = async (headersToSend) => {
+    const controller = new AbortController();
+    let timedOut = false;
+
+    const onCallerAbort = () => {
+      controller.abort();
+    };
+
+    if (callerSignal) {
+      if (callerSignal.aborted) {
+        controller.abort();
+      } else {
+        callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+      }
+    }
+
+    const effectiveTimeout =
+      typeof timeoutMs === "number" && timeoutMs > 0 ? timeoutMs : 0;
+    const timeoutId = effectiveTimeout
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, effectiveTimeout)
+      : null;
+
     try {
       return await fetch(url, {
         ...fetchOptions,
         headers: headersToSend,
         body: requestBody,
+        signal: controller.signal,
       });
     } catch (networkErr) {
+      if (timedOut) {
+        const timeoutErr = new Error(
+          "Request timed out while waiting for the server. If the backend was waking up from idle, please try again."
+        );
+        timeoutErr.isTimeoutError = true;
+        timeoutErr.original = networkErr;
+        throw timeoutErr;
+      }
+
+      if (networkErr?.name === "AbortError" && callerSignal?.aborted) {
+        throw networkErr;
+      }
+
       const errorMessage = networkErr?.message || String(networkErr) || "Unknown network error";
       console.error(
         `[API] Network request failed — ${fetchOptions.method || "GET"} ${url} — ${errorMessage}`
@@ -114,6 +186,11 @@ export async function apiFetch(endpoint, options = {}) {
       err.original = networkErr;
       err.isNetworkError = true;
       throw err;
+    } finally {
+      if (timeoutId !== null) clearTimeout(timeoutId);
+      if (callerSignal) {
+        callerSignal.removeEventListener("abort", onCallerAbort);
+      }
     }
   };
 
@@ -413,8 +490,13 @@ export async function getPracticeHistory(token = null) {
 
 // ── Notifications ─────────────────────────────────────────────────────────────
 
-export async function getNotifications(token = null) {
-  return await apiFetch("/api/notifications", { method: "GET", token, requiresAuth: true });
+export async function getNotifications(token = null, options = {}) {
+  return await apiFetch("/api/notifications", {
+    method: "GET",
+    token,
+    requiresAuth: true,
+    ...options,
+  });
 }
 
 export async function markNotificationAsRead(notificationId, token = null) {

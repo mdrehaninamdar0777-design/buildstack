@@ -17,7 +17,7 @@ const benefits = [
     icon: Code2,
     title: "Build Real Skills",
     description:
-      "Apply what you learn with projects, resources, and real-world examples to build strong foundations.",
+      "Apply what you learn with quizzes, practice challenges, and real-world examples to build strong foundations.",
   },
 ];
 

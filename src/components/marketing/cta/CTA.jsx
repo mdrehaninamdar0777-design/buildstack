@@ -22,7 +22,7 @@ export default function CTA() {
               </h2>
 
               <p className="mt-1 text-sm text-neutral-500 lg:text-base">
-                Join thousands of developers learning and building every day.
+                Follow structured roadmaps, study curated resources, and track your real progress.
               </p>
             </div>
           </div>

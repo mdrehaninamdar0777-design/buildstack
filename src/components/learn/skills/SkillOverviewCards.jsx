@@ -41,7 +41,7 @@ export default function SkillOverviewCards({ skill }) {
 
 function InfoCard({ icon: Icon, title, children }) {
   return (
-    <section className="flex min-h-[210px] flex-col rounded-2xl border border-neutral-200 bg-white p-5">
+    <section className="flex min-w-0 min-h-[210px] flex-col rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
       <div className="flex items-center gap-3">
         <Icon className="h-6 w-6 text-neutral-800" />
 
