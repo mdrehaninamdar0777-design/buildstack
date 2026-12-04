@@ -1,38 +1,40 @@
-# BuildStack V1 — Production Deployment Guide
+# BuildStack V1 (`v1.0.0`) — Production Deployment Guide
 
-This guide covers deploying BuildStack V1 using **Vercel** (Next.js frontend), **Render** (Express.js backend), **MongoDB Atlas** (database), and **Firebase** (authentication).
+This document describes the live production configuration and deployment workflow for BuildStack V1 using **Vercel** (Next.js frontend), **Render** (Express.js backend), **MongoDB Atlas** (database), and **Firebase** (authentication).
 
 ---
 
-## 1. Architecture & Runtime
+## 1. Live Production Environment
 
-- **Frontend:** Next.js App Router on **Vercel**
-- **Backend:** Express.js API on **Render** (free-tier Web Service)
-- **Database:** **MongoDB Atlas** (`buildstack` database)
-- **Auth:** **Firebase Authentication** + Firebase Admin SDK
+- **Release Version:** `v1.0.0`
+- **Frontend (Vercel):** [https://buildstack-alpha.vercel.app](https://buildstack-alpha.vercel.app)
+- **Backend (Render):** [https://buildstack-backend-699j.onrender.com](https://buildstack-backend-699j.onrender.com)
+- **Health Endpoint:** [https://buildstack-backend-699j.onrender.com/api/health](https://buildstack-backend-699j.onrender.com/api/health)
+- **Database:** MongoDB Atlas (`buildstack` database)
+- **Authentication:** Firebase Authentication (Email/Password, Google, GitHub) + Firebase Admin SDK
 - **Node.js Runtime:** `>=22.0.0 <25.0.0` (Node 22 LTS recommended on both Vercel and Render)
 
 ---
 
-## 2. Recommended Deployment Order
+## 2. Deployment Order
 
-1. **Provision MongoDB Atlas** (separate production cluster/database from development).
-2. **Deploy Backend on Render** and verify `/api/health` returns HTTP `200` (`database: "connected"`).
-3. **Seed Assessments** (optional CLI run against production DB, or automatic idempotent upsert on first assessment request).
-4. **Deploy Frontend on Vercel** pointing `NEXT_PUBLIC_API_URL` to the live Render HTTPS URL.
-5. **Update CORS & Firebase Authorized Domains** with the live Vercel URL.
-6. **Run Post-Deploy Smoke Tests** across auth, roadmaps, notes, quizzes, practice, and health checks.
+1. **Provision MongoDB Atlas** using a dedicated production database/cluster isolated from local development.
+2. **Deploy Backend on Render** (`server/` root directory) and confirm `GET /api/health` returns HTTP `200` (`status: "ok"`, `database: "connected"`).
+3. **Verify Assessment Seeding** (`27` quizzes / `135` MCQs and `81` practice questions seed idempotently on first request or via CLI).
+4. **Deploy Frontend on Vercel** (`.` root directory) with `NEXT_PUBLIC_API_URL=https://buildstack-backend-699j.onrender.com`.
+5. **Verify CORS & Firebase Authorized Domains** include `https://buildstack-alpha.vercel.app` / `buildstack-alpha.vercel.app`.
+6. **Run Post-Deploy Verification** across health check, Email/Password + Google/GitHub login, `/home`, `/dashboard`, `/notes`, `/learn`, quizzes, and practice.
 
 ---
 
 ## 3. MongoDB Atlas Configuration
 
-- **Environment Isolation:** Always use a **separate** MongoDB Atlas database/cluster for production vs local development so test accounts and QA runs never affect production users.
-- **Least-Privilege User:** Create a dedicated database user with `readWrite` permission scoped only to the `buildstack` database.
-- **Restricted Network Access (Preferred):**
-  - On Render, find your service's **Outbound IP addresses** in the Render Dashboard (**Connect → Outbound**).
-  - Add those specific Render outbound IP ranges (and your own administrative IP if running CLI seeds) to **MongoDB Atlas → Network Access → IP Access List**.
-  - Avoid leaving `0.0.0.0/0` open permanently unless your hosting tier cannot use static outbound IPs.
+- **Environment Isolation:** Keep production and development databases separate so QA and local test accounts never mix with production user records.
+- **Least-Privilege Access:** Configure a database user with `readWrite` permissions scoped specifically to the `buildstack` database.
+- **Restricted Network Access:**
+  - Retrieve Render's outbound IP addresses from the Render Dashboard (**Connect → Outbound**).
+  - Restrict **MongoDB Atlas → Network Access → IP Access List** to those Render outbound IP ranges (plus your administrative IP only when running maintenance/CLI seeds).
+  - Avoid leaving `0.0.0.0/0` open unless strictly required by dynamic hosting constraints.
 
 ---
 
@@ -49,19 +51,22 @@ This guide covers deploying BuildStack V1 using **Vercel** (Next.js frontend), *
 | Variable | Purpose |
 | :--- | :--- |
 | `NODE_ENV` | Set to `production` |
-| `CLIENT_URL` | Exact comma-separated frontend origin(s), e.g. `https://your-app.vercel.app` (no trailing slash or `*` wildcards) |
+| `CLIENT_URL` | Exact comma-separated frontend origin(s), set to `https://buildstack-alpha.vercel.app` (no trailing slash, paths, or `*` wildcards) |
 | `MONGODB_URI` | Production MongoDB Atlas connection string |
 | `FIREBASE_PROJECT_ID` | Firebase project ID |
-| `FIREBASE_CLIENT_EMAIL` | Firebase service account email |
-| `FIREBASE_PRIVATE_KEY` | Service account private key (with `\n` newlines preserved) |
-| `API_RATE_LIMIT_MAX` | Optional (default `300` requests per 15 min per IP; `/api/health` is excluded) |
+| `FIREBASE_CLIENT_EMAIL` | Firebase Admin service account email |
+| `FIREBASE_PRIVATE_KEY` | Firebase Admin service account private key (preserving `\n` newlines) |
+| `API_RATE_LIMIT_MAX` | Optional (default `300` requests per 15-minute window per IP; `/api/health` is excluded) |
 
-> **Note:** Render injects `PORT` automatically. Do not hardcode `PORT=5000` unless required.
+> **Notes:**
+> - Render injects `PORT` automatically.
+> - `app.set("trust proxy", 1)` is configured for Render's single reverse-proxy hop so `express-rate-limit` resolves client IPs accurately without trusting spoofed `X-Forwarded-For` prefixes.
+> - `GET /api/health` returns HTTP `200` when MongoDB is connected and HTTP `503` when disconnected, without exposing connection strings or stack traces.
 
-### Render Free-Tier Cold Starts
+### Render Free-Tier Cold-Start Limitations
 - Render free-tier web services spin down after ~15 minutes of inactivity.
 - The first request after idle may take **30–50 seconds** to wake the service.
-- The frontend API client (`src/lib/api.js`) uses a **45-second request timeout** (`DEFAULT_REQUEST_TIMEOUT_MS`) and surfaces a clear retry message if a cold start exceeds the timeout.
+- The frontend API client (`src/lib/api.js`) uses a **45-second timeout** (`DEFAULT_REQUEST_TIMEOUT_MS`) and surfaces a clear timeout message if a cold start exceeds 45 seconds.
 
 ---
 
@@ -70,8 +75,8 @@ This guide covers deploying BuildStack V1 using **Vercel** (Next.js frontend), *
 ### Project Settings
 - **Root Directory:** `.`
 - **Framework Preset:** `Next.js`
-- **Build Command:** `npm run build`
 - **Install Command:** `npm install`
+- **Build Command:** `npm run build`
 
 ### Required Environment Variables
 | Variable | Purpose |
@@ -82,22 +87,22 @@ This guide covers deploying BuildStack V1 using **Vercel** (Next.js frontend), *
 | `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Firebase storage bucket |
 | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase sender ID |
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | Firebase Web App ID |
-| `NEXT_PUBLIC_API_URL` | Live Render HTTPS URL (e.g. `https://buildstack-api.onrender.com`). **Required** in production — there is no localhost fallback in production builds. |
+| `NEXT_PUBLIC_API_URL` | `https://buildstack-backend-699j.onrender.com` (**required** in production; there is no localhost fallback when `NODE_ENV === "production"`) |
 
 ---
 
 ## 6. Firebase Console Configuration
 
 1. Open **Firebase Console → Authentication → Settings → Authorized domains**.
-2. Add your production Vercel domain (e.g., `your-app.vercel.app`) and any custom domain.
-3. Verify **Email/Password**, **Google**, and **GitHub** providers (if enabled) have valid production callback URLs.
+2. Ensure `buildstack-alpha.vercel.app` (and any custom production domain) is listed.
+3. Verify **Email/Password**, **Google**, and **GitHub** providers are enabled with valid OAuth callback URLs.
 
 ---
 
-## 7. Assessment Seeding & Rollback
+## 7. Assessment Seeding, Rollback & Limitations
 
 ### Idempotent Assessment Seeding
-Quizzes (`27` quizzes, `135` MCQs) and practice questions (`81` challenges) seed idempotently on first server request and can also be run manually via CLI:
+Quizzes (`27` quizzes, `135` MCQs) and practice questions (`81` challenges) seed idempotently on first backend request and can also be run manually via CLI:
 
 ```bash
 cd server
@@ -106,9 +111,14 @@ node src/seeds/seedAssessments.js
 
 - Uses `bulkWrite` `$set` + `upsert: true` keyed by `quizId` and `questionId`.
 - Preserves existing `User`, `QuizAttempt`, `PracticeAttempt`, `Note`, and `Notification` collections.
-- Explicitly connects to the `buildstack` database (`{ dbName: "buildstack" }`).
+- Explicitly targets `{ dbName: "buildstack" }`.
 
 ### Rollback Procedure
-- **Vercel:** Open **Deployments** in Vercel and click **Promote to Production** on the previous verified deployment.
-- **Render:** Open **Deploys** in Render and click **Rollback to this deploy** (or redeploy the previous Git commit).
-- **Database:** Take a MongoDB Atlas snapshot/backup before major schema or seed changes; restore from Atlas snapshot if needed.
+- **Vercel:** Promote a previous verified deployment under **Deployments → Promote to Production**.
+- **Render:** Use **Rollback to this deploy** (or redeploy a previous verified commit).
+- **Database:** Create a MongoDB Atlas backup/snapshot before major schema or seed changes.
+
+### Known Limitations
+- **Cold-Start Latency:** Free-tier Render instances incur a 30–50s wake-up delay after idle.
+- **No Containerized Code Runner:** Practice questions are evaluated via server-side answer matching rather than arbitrary code execution.
+- **Static Catalog Scope:** Curated catalog data (domains, skills, roadmaps, resources, study notes) is bundled with the app; user profiles, progress, notes, bookmarks, notifications, and assessment attempts persist in MongoDB Atlas.
