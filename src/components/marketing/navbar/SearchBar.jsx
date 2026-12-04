@@ -19,7 +19,7 @@ export default function SearchBar({ className }) {
     <form
       onSubmit={handleSubmit}
       className={cn(
-        "hidden h-11 items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-4 transition-colors duration-200 ease-out focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-black/5 lg:flex lg:w-[400px] xl:w-[450px]",
+        "hidden h-11 w-full min-w-0 max-w-[420px] items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-4 transition-colors duration-200 ease-out focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-black/5 xl:flex",
         className
       )}
     >
@@ -45,7 +45,7 @@ export function MobileSearchTrigger({ className }) {
       onClick={() => router.push("/search")}
       aria-label="Open search"
       className={cn(
-        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-neutral-700 transition-colors duration-200 ease-out hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 lg:hidden",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-neutral-700 transition-colors duration-200 ease-out hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 xl:hidden",
         className
       )}
     >
